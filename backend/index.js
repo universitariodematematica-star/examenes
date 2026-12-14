@@ -6,6 +6,7 @@ const verificarDocente = require("./middleware/verificar-docente");
 const docenteExamenesRouter = require("./rutas/docente-examenes");
 const candidatosRouter = require("./rutas/candidatos");
 const docenteCandidatosRouter = require("./rutas/docente-candidatos");
+const docenteEstudiantesRouter = require("./rutas/docente-estudiantes");
 const verificarEstudiante = require("./middleware/verificar-estudiante");
 const verificarAccesoExamen = require("./middleware/verificar-acceso-examen");
 
@@ -40,6 +41,7 @@ app.use(express.json());
 app.use("/api/docente/examenes", docenteExamenesRouter);
 app.use("/api/publico/candidatos", candidatosRouter);
 app.use("/api/docente/candidatos", docenteCandidatosRouter);
+app.use("/api/docente/estudiantes", docenteEstudiantesRouter);
 
 app.get("/api/estado", (req, res) => {
     res.json({
