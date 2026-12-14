@@ -309,8 +309,6 @@ router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion", v
         return res.status(200).json({
             estado: datosExamen.estado ?? "borrador",
             configuracion: {
-                fechaHoraInicio: configuracion.fechaHoraInicio?.toDate().toISOString() || null,
-                fechaHoraFin: configuracion.fechaHoraFin?.toDate().toISOString() || null,
                 intentosPermitidos: configuracion.intentosPermitidos ?? null,
                 duracionMinutos: configuracion.duracionMinutos ?? null,
                 aleatorizarPreguntas: configuracion.aleatorizarPreguntas ?? false,
@@ -329,29 +327,7 @@ router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion", v
 });
 router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion", verificarDocente, async (req, res) => {
     const { campoEstudioId, examenId } = req.params;
-    const {
-        fechaHoraInicio,
-        fechaHoraFin,
-        intentosPermitidos,
-        duracionMinutos
-    } = req.body || {};
-
-    if (
-        typeof fechaHoraInicio !== "string" ||
-        typeof fechaHoraFin !== "string" ||
-        !fechaHoraInicio.trim() ||
-        !fechaHoraFin.trim()
-    ) {
-        return res.status(400).json({
-            error: "Debes proporcionar las fechas de apertura y cierre."
-        });
-    }
-
-    if (!Number.isInteger(intentosPermitidos) || intentosPermitidos < 1) {
-        return res.status(400).json({
-            error: "Los intentos permitidos deben ser un entero positivo."
-        });
-    }
+    const { duracionMinutos } = req.body || {};
 
     if (!Number.isInteger(duracionMinutos) || duracionMinutos < 1) {
         return res.status(400).json({
@@ -359,23 +335,6 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion",
         });
     }
 
-    const fechaInicio = new Date(fechaHoraInicio);
-    const fechaFin = new Date(fechaHoraFin);
-
-    if (
-        Number.isNaN(fechaInicio.getTime()) ||
-        Number.isNaN(fechaFin.getTime())
-    ) {
-        return res.status(400).json({
-            error: "Las fechas proporcionadas no son vÃ¡lidas."
-        });
-    }
-
-    if (fechaFin <= fechaInicio) {
-        return res.status(400).json({
-            error: "La fecha de cierre debe ser posterior a la fecha de apertura."
-        });
-    }
 
     try {
         const campoRef = db.collection("campos_estudio").doc(campoEstudioId);
@@ -397,9 +356,6 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion",
         }
 
         await examenRef.update({
-            "configuracion.fechaHoraInicio": Timestamp.fromDate(fechaInicio),
-            "configuracion.fechaHoraFin": Timestamp.fromDate(fechaFin),
-            "configuracion.intentosPermitidos": intentosPermitidos,
             "configuracion.duracionMinutos": duracionMinutos
         });
 
