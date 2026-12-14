@@ -11,6 +11,20 @@ const estadoProcesamiento = document.getElementById("estado-procesamiento");
 const botonDescarga = document.getElementById("descargar-candidatos");
 const estadoDescarga = document.getElementById("estado-descarga");
 
+const botonCopiarEnlace = document.getElementById("copiar-enlace-inscripcion");
+const estadoEnlaceInscripcion = document.getElementById("estado-enlace-inscripcion");
+
+botonCopiarEnlace.addEventListener("click", async () => {
+    const enlaceInscripcion = "https://universitariodematematica-star.github.io/examenes/funcionalidades/registro-candidatos/registro-candidatos.html";
+
+    try {
+        await navigator.clipboard.writeText(enlaceInscripcion);
+        estadoEnlaceInscripcion.textContent = "Enlace copiado correctamente.";
+    } catch (error) {
+        estadoEnlaceInscripcion.textContent = "No se pudo copiar el enlace. Comprueba los permisos del navegador.";
+    }
+});
+
 const formularioIndividual = document.getElementById("formulario-individual");
 const campoNombres = document.getElementById("nombres");
 const campoApellidos = document.getElementById("apellidos");
