@@ -1,0 +1,484 @@
+﻿- {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 24px;
+    background: #f4f5f7;
+    color: #302b32;
+    font-family: Arial, sans-serif;
+}
+
+.contenedor-administracion {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.encabezado-administracion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #e5e1e7;
+}
+
+.etiqueta-administracion {
+    color: #178a75;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.encabezado-administracion h1 {
+    margin: 10px 0;
+    color: #5c1d53;
+    font-size: 30px;
+}
+
+.encabezado-administracion p,
+.introduccion-administracion p {
+    margin: 0;
+    color: #716b74;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.boton-secundario,
+.boton-principal {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 12px 19px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.boton-pequeno {
+    padding: 8px 14px;
+    font-size: 12px;
+}
+
+.boton-secundario {
+    border: 1px solid #dedbe1;
+    background: white;
+    color: #625c65;
+}
+
+.boton-secundario:hover {
+    background: #f8f6f8;
+}
+
+.boton-principal {
+    border: 1px solid #5c1d53;
+    background: #5c1d53;
+    color: white;
+}
+
+.boton-principal:hover:not(:disabled) {
+    background: #471642;
+}
+
+.boton-principal:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.introduccion-administracion {
+    margin: 32px 0 22px;
+}
+
+.introduccion-administracion h2 {
+    margin: 0 0 9px;
+    color: #5c1d53;
+    font-size: 21px;
+}
+
+.bloque-administracion {
+    margin-bottom: 20px;
+    padding: 26px;
+    border: 1px solid #e9e5eb;
+    border-radius: 10px;
+    background: white;
+}
+
+.bloque-administracion h3 {
+    margin: 0 0 22px;
+    color: #5c1d53;
+    font-size: 16px;
+}
+
+.grupo-selectores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.campo label {
+    color: #514a54;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.campo select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dcd7df;
+    border-radius: 7px;
+    background: white;
+    color: #302b32;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.campo select:focus {
+    outline: 2px solid rgba(92, 29, 83, 0.14);
+    border-color: #5c1d53;
+}
+
+.campo select:disabled {
+    background: #f4f3f5;
+    color: #817a84;
+    cursor: not-allowed;
+}
+
+.mensaje-estado {
+    margin: 16px 0 0;
+    color: #716b74;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.encabezado-detalle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e9e5eb;
+}
+
+.encabezado-detalle h2 {
+    margin: 9px 0;
+    color: #5c1d53;
+    font-size: 23px;
+}
+
+.encabezado-detalle p {
+    margin: 0;
+    color: #716b74;
+    font-size: 13px;
+}
+
+.estado-examen {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #f0eef2;
+    color: #625c65;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.estado-examen.publicado {
+    background: #e7f4ef;
+    color: #178a75;
+}
+
+.estado-examen.borrador {
+    background: #f5f0e6;
+    color: #8a682e;
+}
+
+.seccion-detalle {
+    padding: 25px 0;
+    border-bottom: 1px solid #eeeaf0;
+}
+
+.seccion-detalle h3,
+.seccion-acciones h3 {
+    margin: 0 0 18px;
+    color: #5c1d53;
+    font-size: 16px;
+}
+
+.cabecera-seccion-colapsable {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cabecera-seccion-colapsable h3 {
+    margin: 0;
+}
+
+.cuerpo-colapsable {
+    margin-top: 16px;
+}
+
+.rejilla-informacion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dato-informacion {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.dato-informacion span {
+    color: #817a84;
+    font-size: 12px;
+}
+
+.dato-informacion strong {
+    color: #302b32;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.rejilla-propiedades {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tarjeta-propiedad {
+    padding: 14px 16px;
+    border: 1px solid #e9e5eb;
+    border-radius: 8px;
+    background: #faf9fb;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.clave-propiedad {
+    font-size: 12px;
+    font-weight: bold;
+    color: #625c65;
+    word-break: break-word;
+}
+
+.valor-propiedad {
+    font-size: 13px;
+    color: #302b32;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.lista-preguntas {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.tarjeta-pregunta {
+    border: 1px solid #e5e0e8;
+    border-radius: 9px;
+    padding: 16px 18px;
+    background: #fcfbfd;
+}
+
+.cabecera-pregunta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.boton-toggle-pregunta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #5c1d53;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+}
+
+.boton-toggle-pregunta:hover {
+    text-decoration: underline;
+}
+
+.meta-pregunta-derecha {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.insignia-tipo-pregunta {
+    padding: 4px 10px;
+    border-radius: 14px;
+    background: #efeaf2;
+    color: #5c1d53;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.detalle-pregunta-colapsable {
+    margin-top: 12px;
+}
+
+.enunciado-pregunta {
+    margin: 0 0 14px;
+    color: #302b32;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.lista-opciones {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.opcion-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid #e4dfe7;
+    border-radius: 7px;
+    background: white;
+    font-size: 13px;
+}
+
+.opcion-item.opcion-correcta {
+    border-color: #178a75;
+    background: #ecf8f4;
+    color: #115e50;
+    font-weight: 600;
+}
+
+.etiqueta-correcta {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: #178a75;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.respuesta-resumen {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #f4f1f6;
+    color: #302b32;
+    font-size: 12px;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.seccion-acciones {
+    padding-top: 25px;
+}
+
+.seccion-acciones p {
+    margin: 0 0 18px;
+    color: #716b74;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pie-administracion {
+    padding: 24px 0 8px;
+    color: #817a84;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 25px 16px;
+    }
+
+    .encabezado-administracion,
+    .encabezado-detalle {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .encabezado-administracion h1 {
+        font-size: 25px;
+    }
+
+    .grupo-selectores,
+    .rejilla-informacion,
+    .rejilla-propiedades {
+        grid-template-columns: 1fr;
+    }
+
+    .bloque-administracion {
+        padding: 20px;
+    }
+}
+
+.descripcion-bateria {
+    margin: -6px 0 20px;
+    color: #716b74;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.resumen-bateria {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.total-bateria {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    border: 1px solid #e9e5eb;
+    border-radius: 8px;
+    background: #f8f6f8;
+}
+
+.total-bateria span {
+    color: #716b74;
+    font-size: 13px;
+}
+
+.total-bateria strong {
+    color: #5c1d53;
+    font-size: 30px;
+    font-weight: bold;
+}

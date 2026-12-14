@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todos los estudiantes</title>
+
+    <link rel="stylesheet" href="lista-estudiantes.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <main class="contenedor">
+
+        <a href="../../principal/panel-docente/panel-docente.html" class="enlace-panel-docente">
+            &larr; Volver al Panel Docente
+        </a>
+
+        <header class="encabezado">
+            <div>
+                <span class="sobretitulo">ADMINISTRACIÓN ACADÉMICA</span>
+                <h1>Todos los estudiantes</h1>
+                <p>Listado general de estudiantes registrados en el sistema.</p>
+            </div>
+
+            <div class="icono-encabezado">ES</div>
+        </header>
+
+        <section class="tarjeta-listado">
+
+            <div class="listado-encabezado">
+                <div>
+                    <h2>Directorio de estudiantes</h2>
+                    <p>Consulta los estudiantes registrados en la plataforma.</p>
+                </div>
+            </div>
+
+            <div class="separador"></div>
+
+            <div id="controles-asignacion" hidden>
+                <p id="contador-seleccionados" role="status">
+                    Estudiantes seleccionados: 0
+                </p>
+
+                <button id="boton-confirmar-asignacion" type="button" disabled>
+                    Confirmar asignación
+                </button>
+            </div>
+
+            <div class="tabla-responsive">
+                <table class="tabla-estudiantes">
+                    <thead>
+                        <tr>
+                            <th id="encabezado-seleccion" hidden>Seleccionar</th>
+                              <th>N.º</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Cédula de identidad</th>
+                            <th>Correo electrónico</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-estudiantes">
+                        <tr>
+                            <td colspan="6" class="mensaje-tabla">
+                                El listado de estudiantes aparecerá aquí.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            <span>Constructor de Exámenes</span>
+            <span>Gestión académica de estudiantes</span>
+        </footer>
+
+    </main>
+
+    <script type="module" src="lista-estudiantes.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>

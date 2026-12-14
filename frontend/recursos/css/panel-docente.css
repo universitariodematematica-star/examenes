@@ -1,0 +1,180 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 35px 20px;
+    background: #f4f5f7;
+    color: #30323a;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.contenedor-panel {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.encabezado-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 45px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e5e0e6;
+}
+
+.etiqueta-plataforma {
+    color: #178a75;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.encabezado-panel h1 {
+    margin: 10px 0 0;
+    color: #5c1d53;
+    font-size: 28px;
+}
+
+.bienvenida-panel {
+    margin-bottom: 42px;
+}
+
+.texto-superior {
+    margin: 0 0 10px;
+    color: #178a75;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.bienvenida-panel h2 {
+    margin: 0 0 12px;
+    color: #5c1d53;
+    font-size: 30px;
+}
+
+.bienvenida-panel > p:last-child {
+    max-width: 650px;
+    margin: 0;
+    color: #777984;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.seccion-herramientas > h2 {
+    margin: 0 0 22px;
+    color: #39323a;
+    font-size: 19px;
+}
+
+.rejilla-herramientas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.tarjeta-herramienta {
+    display: flex;
+    min-height: 245px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 27px;
+    border: 1px solid #e9e7eb;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #00AE9D 0%, #087F70 100%);
+    box-shadow: 0 3px 12px rgba(30, 20, 40, 0.03);
+    color: #FFFFFF;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tarjeta-herramienta:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(30, 20, 40, 0.09);
+}
+
+.numero-herramienta {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #006B60;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.tarjeta-herramienta h3 {
+    margin: 22px 0 10px;
+    color: #FFFFFF;
+    font-size: 19px;
+}
+
+.tarjeta-herramienta p {
+    margin: 0 0 20px;
+    color: #E6FFF9;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.accion-herramienta {
+    margin-top: auto;
+    padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.tarjeta-herramienta:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 4px;
+}
+
+.pie-panel {
+    margin-top: 55px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e0e6;
+    color: #92939b;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 25px 16px;
+    }
+
+    .encabezado-panel {
+        margin-bottom: 35px;
+    }
+
+    .encabezado-panel h1 {
+        font-size: 23px;
+    }
+
+    .bienvenida-panel h2 {
+        font-size: 26px;
+    }
+
+    .rejilla-herramientas {
+        grid-template-columns: 1fr;
+    }
+
+    .tarjeta-herramienta {
+        min-height: 220px;
+    }
+}
+
+
+/* Ocultar tarjetas desactivadas en el modo de pruebas */
+.tarjeta-herramienta[hidden] {
+    display: none !important;
+}

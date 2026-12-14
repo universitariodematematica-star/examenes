@@ -1,7 +1,8 @@
-﻿const formulario = document.getElementById("formulario-candidato");
+import { API_BASE } from "../../configuracion/api.js";
+const formulario = document.getElementById("formulario-candidato");
 const botonEnviar = document.getElementById("enviar-candidato");
 
-const API_CANDIDATOS = "https://examenes-002h.onrender.com/api/publico/candidatos";
+const API_CANDIDATOS = API_BASE + "/api/publico/candidatos";
 
 const mensajeEstado = document.createElement("p");
 mensajeEstado.id = "mensaje-estado-candidato";
@@ -68,3 +69,4 @@ formulario.addEventListener("submit", async (evento) => {
         botonEnviar.innerHTML = 'Enviar solicitud <span>→</span>';
     }
 });
+

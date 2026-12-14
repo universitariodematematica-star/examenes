@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Asignaciones de exámenes</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="asignaciones-examenes.css">
+</head>
+
+<body>
+    <main class="contenedor">
+
+        <a
+            href="../../principal/panel-docente/panel-docente.html"
+            class="enlace-panel-docente"
+        >
+            ← Volver al panel docente
+        </a>
+
+        <header class="encabezado">
+            <div class="encabezado-texto">
+                <span class="etiqueta-superior">ADMINISTRACIÓN ACADÉMICA</span>
+
+                <h1>Asignaciones de exámenes</h1>
+
+                <p>
+                    Administra la asignación de evaluaciones a tus grupos
+                    y estudiantes, y consulta su historial.
+                </p>
+            </div>
+
+            <div class="icono-encabezado" aria-hidden="true">
+                <span>✓</span>
+            </div>
+        </header>
+
+        <section class="tarjeta-seccion" id="seccion-nueva-asignacion">
+
+            <div class="seccion-encabezado">
+                <div>
+                    <span class="numero-seccion">01</span>
+                    <h2>Nueva asignación</h2>
+                    <p>
+                        Selecciona un examen y determina quiénes podrán realizarlo.
+                    </p>
+                </div>
+
+            </div>
+
+            
+            <div class="separador"></div>
+
+            <div class="grupo-campos">
+                <div class="campo-formulario">
+                    <label for="selector-campo-estudio">
+                        Campo de estudio
+                    </label>
+
+                    <select id="selector-campo-estudio">
+                        <option value="">Cargando campos de estudio...</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="selector-examen">
+                        Examen
+                    </label>
+
+                    <select id="selector-examen" disabled>
+                        <option value="">Primero selecciona un campo de estudio</option>
+                    </select>
+
+                    <small id="estado-examen"></small>
+                </div>
+            </div>
+
+            <div class="grupo-campos">
+                <div class="campo-formulario">
+                    <label for="fecha-hora-inicio">Disponible desde</label>
+                    <input type="datetime-local" id="fecha-hora-inicio" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="fecha-hora-fin">Disponible hasta</label>
+                    <input type="datetime-local" id="fecha-hora-fin" required>
+                </div>
+            </div>
+
+            <div class="grupo-campos">
+                <div class="campo-formulario">
+                    <label for="intentos-permitidos">Intentos permitidos</label>
+                    <input type="number" id="intentos-permitidos" name="intentosPermitidos" min="1" step="1" value="1" required>
+                </div>
+
+            </div>
+
+            
+            <div class="separador"></div>
+
+            <div class="encabezado-destinatarios">
+                <div>
+                    <h3>Destinatarios</h3>
+                    <p>
+                        Puedes combinar grupos completos y estudiantes individuales.
+                    </p>
+                </div>
+
+                <span id="contador-destinatarios" class="contador">
+                    0 seleccionados
+                </span>
+            </div>
+
+            <div class="grupo-destinatarios">
+
+                <section class="panel-destinatarios">
+                    <div class="subencabezado">
+                        <h4>Grupos</h4>
+                        <span id="total-grupos">0 grupos</span>
+                    </div>
+
+                    <input
+                        type="search"
+                        id="buscar-grupo"
+                        class="campo-busqueda"
+                        placeholder="Buscar grupo..."
+                        aria-label="Buscar grupo"
+                    >
+
+                    <div id="lista-grupos" class="lista-seleccion">
+                        <p class="mensaje-lista">
+                            Cargando grupos...
+                        </p>
+                    </div>
+                </section>
+
+                <section class="panel-destinatarios">
+                    <div class="subencabezado">
+                        <h4>Estudiantes individuales</h4>
+                        <span id="total-estudiantes">0 estudiantes</span>
+                    </div>
+
+                    <input
+                        type="search"
+                        id="buscar-estudiante"
+                        class="campo-busqueda"
+                        placeholder="Buscar estudiante..."
+                        aria-label="Buscar estudiante"
+                    >
+
+                    <div id="lista-estudiantes" class="lista-seleccion">
+                        <p class="mensaje-lista">
+                            Cargando estudiantes...
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="resumen-seleccion">
+                <h4>Resumen de destinatarios</h4>
+
+                <p id="mensaje-resumen">
+                    Todavía no has seleccionado destinatarios.
+                </p>
+
+                <div id="vista-previa-destinatarios">
+                    <p class="mensaje-lista">
+                        Aquí aparecerán los grupos y estudiantes seleccionados.
+                    </p>
+                </div>
+            </div>
+
+            <div class="acciones-formulario">
+                <button
+                    type="button"
+                    id="boton-limpiar-seleccion"
+                    class="boton-secundario"
+                >
+                    Limpiar selección
+                </button>
+
+                <button
+                    type="button"
+                    id="boton-confirmar-asignacion"
+                    class="boton-principal"
+                    disabled
+                >
+                    Confirmar asignación
+                </button>
+            </div>
+
+            <div
+                id="mensaje-asignacion"
+                class="mensaje-operacion"
+                role="status"
+                aria-live="polite"
+                hidden
+            ></div>
+
+            <div
+                id="resultado-asignacion"
+                class="resultado-asignacion"
+                hidden
+            ></div>
+
+        </section>
+
+        <div id="modal-integrantes-asignacion" class="modal-integrantes" hidden>
+            <div class="modal-integrantes-contenido" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-integrantes">
+                <h2 id="titulo-modal-integrantes">Revisar integrantes del grupo</h2>
+                <p id="descripcion-modal-integrantes">Todos los integrantes aparecen seleccionados. Quienes ya tienen este examen asignado permanecerán seleccionados y no podrán modificarse; los demás podrán desmarcarse si no deseas asignarles el examen.</p>
+                <div id="lista-integrantes-asignacion" class="lista-integrantes-asignacion"></div>
+                <div id="resumen-integrantes-asignacion" class="resumen-integrantes-asignacion" aria-live="polite"></div>
+                <div class="acciones-modal-integrantes">
+                    <button type="button" id="cancelar-modal-integrantes" class="boton-secundario">Cancelar</button>
+                    <button type="button" id="aceptar-modal-integrantes" class="boton-principal">Continuar</button>
+                </div>
+            </div>
+        </div>
+        <section class="tarjeta-seccion" id="seccion-historial">
+
+            <div class="seccion-encabezado">
+                <div>
+                    <span class="numero-seccion">02</span>
+                    <h2>Historial de asignaciones</h2>
+                    <p>
+                        Consulta las asignaciones realizadas y su estado actual.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    id="boton-toggle-historial"
+                    class="boton-secundario"
+                    aria-expanded="true"
+                    aria-controls="contenido-historial"
+                >
+                    Ocultar historial
+                </button>
+            </div>
+
+            <div id="contenido-historial">
+            <div class="separador"></div>
+
+            <div class="filtros-historial">
+
+                <div class="campo-formulario">
+                    <label for="filtro-campo-estudio">
+                        Campo de estudio
+                    </label>
+
+                    <select id="filtro-campo-estudio">
+                        <option value="">Todos los campos</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="filtro-examen">
+                        Examen
+                    </label>
+
+                    <select id="filtro-examen">
+                        <option value="">Todos los exámenes</option>
+                    </select>
+                </div>
+
+
+
+
+
+
+
+                <div class="acciones-filtros">
+
+
+                    <button
+                        type="button"
+                        id="boton-limpiar-filtros"
+                        class="boton-secundario"
+                    >
+                        Limpiar filtros
+                    </button>
+                </div>
+
+            </div>
+
+            <div
+                id="mensaje-historial"
+                class="mensaje-operacion"
+                role="status"
+                aria-live="polite"
+            >
+                Cargando historial...
+            </div>
+
+            <div class="contenedor-tabla">
+                <table class="tabla-historial">
+                    <thead>
+                        <tr>
+                            <th>Campo de estudio</th>
+                            <th>Examen</th>
+                            <th>Destinatario</th>
+                            <th>Tipo</th>
+                            <th>Fecha de asignación</th>
+                            <th>Estado</th>
+                            <th>Fecha de revocación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-historial">
+                        <tr>
+                            <td colspan="8" class="mensaje-tabla">
+                                Consultando asignaciones...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="paginacion-historial">
+                <span id="informacion-paginacion">
+                    Página inicial
+                </span>
+
+                <button
+                    type="button"
+                    id="boton-mas-historial"
+                    class="boton-secundario"
+                    disabled
+                >
+                    Cargar más
+                </button>
+            </div>
+
+                    </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="asignaciones-examenes.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>

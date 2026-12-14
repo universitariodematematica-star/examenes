@@ -1,0 +1,289 @@
+﻿:root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #4a154b;
+    --teal: #0f766e;
+    --danger: #b91c1c;
+    --danger-hover: #991b1b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.contenedor-borrado {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+}
+
+.encabezado-borrado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.etiqueta-modulo {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: #f3e8ff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+h1 {
+    margin: 0 0 6px;
+    font-size: 1.75rem;
+    color: var(--accent);
+}
+
+.subtitulo-borrado {
+    margin: 0;
+    color: var(--muted);
+    max-width: 720px;
+}
+
+.btn-volver-panel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: linear-gradient(110deg, #00AE9D 0%, #087F70 100%);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-volver-panel:hover {
+    background: linear-gradient(110deg, #087F70 0%, #006B60 100%);
+}
+
+.aviso-precaucion {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #7f1d1d;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    font-size: 0.92rem;
+}
+
+.grid-borrado {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.tarjeta-borrado {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.tarjeta-borrado h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--accent);
+}
+
+.tarjeta-borrado p {
+    margin: 0 0 4px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.tarjeta-borrado label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.tarjeta-borrado select {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.92rem;
+}
+
+.btn-borrar {
+    margin-top: auto;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(110deg, #FF3B30 0%, #FF6A00 100%);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-borrar:hover:not(:disabled) {
+    background: linear-gradient(110deg, #C62828 0%, #D84315 100%);
+}
+
+.registro-estado {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+
+.registro-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.registro-cabecera h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.enlace-secundario {
+    color: var(--teal);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.enlace-secundario:hover {
+    text-decoration: underline;
+}
+
+.mensaje-estado {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+
+/* LISTA DE INTENTOS Y ELIMINACIÓN MASIVA */
+.lista-intentos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+}
+
+.intento-fila {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.intento-eliminable {
+    border-left: 4px solid var(--danger);
+}
+
+.intento-protegido {
+    border-left: 4px solid #94a3b8;
+    background: #f8fafc;
+}
+
+.intento-opcion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.intento-opcion input[type="checkbox"],
+.seleccionar-todos-intentos input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    accent-color: var(--danger);
+    cursor: pointer;
+}
+
+.intento-opcion input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    accent-color: #94a3b8;
+}
+
+.intento-etiqueta {
+    min-width: 0;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.intento-motivo {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-left: 27px;
+}
+
+.mensaje-intentos {
+    padding: 10px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.seleccionar-todos-intentos {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 0;
+    cursor: pointer;
+}
+
+.seleccionar-todos-intentos:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn-borrar:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.btn-borrar:disabled:hover {
+    background: #94a3b8;
+}

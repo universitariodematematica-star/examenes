@@ -1,0 +1,158 @@
+﻿﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulta y seguimiento de calificaciones de los exámenes.">
+    <title>Gestión de calificaciones</title>
+    <link rel="stylesheet" href="./gestion-calificaciones.css">
+</head>
+<body>
+    <main class="contenedor">
+        <a class="enlace-panel-docente" href="../../principal/panel-docente/panel-docente.html">Volver al Panel Docente</a>
+        <header class="encabezado">
+            <div>
+                <p class="encabezado__seccion">GESTIÓN ACADÉMICA</p>
+                <h1>Gestión de calificaciones</h1>
+                <p class="encabezado__descripcion">Consulta los resultados, revisa los intentos y supervisa el estado de las calificaciones de tus estudiantes.</p>
+            </div>
+        </header>
+            <div class="aviso-publicacion-calificaciones" role="note" style="margin-top:16px;padding:12px 16px;border-left:4px solid #2457a7;border-radius:8px;background:#f4f7fc;color:#202d40;font-size:0.92rem;line-height:1.5;">
+                <strong>Publicación de calificaciones:</strong> Las calificaciones no se muestran a los estudiantes hasta que haya caducado el tiempo del examen y no existan preguntas pendientes de corrección manual.
+            </div>
+        <section class="tarjeta" aria-labelledby="titulo-busqueda-intento">
+            <div class="seccion-titulo">
+                <h2 id="titulo-busqueda-intento">Consultar intento</h2>
+                <p>Introduce el ID del ciclo y el ID del intento para localizar un intento específico.</p>
+            </div>
+            <div class="qr-fotografia-panel">
+                <div class="seccion-titulo">
+                    <h3>Buscar mediante fotografía</h3>
+                    <p>Carga la fotografía completa del aviso que recibiste del estudiante. El sistema leerá el QR y localizará automáticamente el intento.</p>
+                </div>
+                <input
+                    id="fotografia-intento-qr"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+                <button
+                    id="btn-cargar-fotografia-qr"
+                    class="boton boton--secundario"
+                    type="button"
+                >
+                    Seleccionar fotografía completa
+                </button>
+                <p id="mensaje-lectura-qr" class="mensaje" role="status" aria-live="polite"></p>
+            </div>
+            <div class="qr-fotografia-separador">
+                <span>O también puedes introducir los identificadores manualmente</span>
+            </div>
+            <div class="filtros__campos">
+                <div class="campo">
+                    <label for="id-ciclo-busqueda">ID del ciclo</label>
+                    <input id="id-ciclo-busqueda" name="cicloId" type="text" autocomplete="off" spellcheck="false" placeholder="Introduce el ID del ciclo">
+                </div>
+                <div class="campo">
+                    <label for="id-intento-busqueda">ID del intento</label>
+                    <input id="id-intento-busqueda" name="intentoId" type="text" autocomplete="off" spellcheck="false" placeholder="Introduce el ID del intento">
+                </div>
+            </div>
+            <div class="filtros__acciones">
+                <button id="btn-buscar-intento" class="boton boton--principal" type="button">Buscar intento</button>
+            </div>
+            <p id="mensaje-busqueda-intento" class="mensaje" role="status" aria-live="polite"></p>
+            <div id="resultado-busqueda-intento" class="detalle__resumen" hidden></div>
+        </section>
+        <section class="tarjeta filtros" aria-labelledby="titulo-filtros">
+            <div class="seccion-titulo">
+                <h2 id="titulo-filtros">Consultar resultados</h2>
+                <p>Selecciona el campo de estudio y el examen que deseas consultar.</p>
+            </div>
+            <div class="filtros__campos">
+                <div class="campo">
+                    <label for="campo-estudio">Campo de estudio</label>
+                    <select id="campo-estudio" name="campoEstudio" required>
+                        <option value="">Cargando campos de estudio...</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="examen">Examen</label>
+                    <select id="examen" name="examen" required disabled>
+                        <option value="">Selecciona primero un campo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filtros__acciones">
+                <button id="btn-consultar" class="boton boton--principal" type="button" disabled>Consultar calificaciones</button>
+                <button id="btn-limpiar" class="boton boton--secundario" type="button">Limpiar filtros</button>
+            </div>
+            <p id="mensaje-filtros" class="mensaje" role="status" aria-live="polite"></p>
+        </section>
+        <section class="resumen" id="resumen-resultados" aria-label="Resumen de resultados" hidden>
+            <article class="tarjeta resumen__item">
+                <span class="resumen__etiqueta">Estudiantes</span>
+                <strong id="total-estudiantes">0</strong>
+            </article>
+            <article class="tarjeta resumen__item">
+                <span class="resumen__etiqueta">Intentos registrados</span>
+                <strong id="total-intentos">0</strong>
+            </article>
+            <article class="tarjeta resumen__item">
+                <span class="resumen__etiqueta">Corrección pendiente</span>
+                <strong id="total-pendientes">0</strong>
+            </article>
+        </section>
+        <section class="tarjeta resultados" aria-labelledby="titulo-resultados">
+            <div class="seccion-titulo">
+                <h2 id="titulo-resultados">Resultados de los estudiantes</h2>
+                <p>Selecciona un intento para consultar su calificación y el detalle de sus respuestas.</p>
+            </div>
+            <div id="estado-resultados" class="estado-vacio" role="status" aria-live="polite">
+                <p>Selecciona un campo de estudio y un examen para consultar los resultados.</p>
+            </div>
+            <div class="tabla-contenedor" id="contenedor-tabla" hidden>
+                <table class="tabla-resultados">
+                    <thead>
+                        <tr>
+                            <th scope="col">Estudiante</th>
+                            <th scope="col">Grupo</th>
+                            <th scope="col">Intentos</th>
+                            <th scope="col">Calificación</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Problemas de conexión</th>
+                            <th scope="col">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-resultados"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="tarjeta detalle" id="detalle-intento" aria-labelledby="titulo-detalle" hidden>
+            <div class="seccion-titulo">
+                <h2 id="titulo-detalle">Detalle del intento</h2>
+                <p id="subtitulo-detalle">Información de la evaluación seleccionada.</p>
+            </div>
+            <div id="resumen-intento" class="detalle__resumen"></div>
+            <div class="tabla-contenedor">
+                <table class="tabla-detalle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Pregunta</th>
+                            <th scope="col">Respuesta del estudiante</th>
+                            <th scope="col">Resultado</th>
+                            <th scope="col">Puntuación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-detalle"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="../../recursos/js/vendor/jsQR-1.4.0.min.js"></script>
+    <script type="module" src="./gestion-calificaciones.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>
+
+

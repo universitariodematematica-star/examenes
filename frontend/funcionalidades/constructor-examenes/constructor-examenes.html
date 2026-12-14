@@ -1,0 +1,353 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constructor de Exámenes</title>
+    <link rel="stylesheet" href="constructor-examenes.css">
+</head>
+<body>
+
+<main class="constructor" hidden>
+
+    <header class="encabezado">
+        <div>
+            <span class="etiqueta">HERRAMIENTA DOCENTE</span>
+            <h1>Constructor de Exámenes</h1>
+            <p>Diseña, importa y prepara tus evaluaciones.</p>
+        </div>
+        <div class="acciones-encabezado">
+            <div class="estado-constructor">
+                <span class="indicador"></span>
+                Nuevo examen
+            </div>
+            <button type="button" id="abrir-soporte-tecnico" class="boton-secundario">
+                Soporte tecnico
+            </button>
+            <button type="button" id="abrir-validacion-academica" class="boton-secundario">
+                Validacion academica
+            </button>
+            <a href="../../principal/panel-docente/panel-docente.html" class="boton-secundario">
+                Volver al Panel Docente
+            </a>
+            <button type="button" id="cerrar-sesion-docente" class="boton-secundario">
+                Cerrar sesion
+            </button>
+        </div>
+    </header>
+
+    <section class="seccion">
+        <div class="titulo-seccion">
+            <span class="numero-seccion">01</span>
+            <div>
+                <h2>Información del examen</h2>
+                <p>Identifica la evaluación que vas a crear.</p>
+            </div>
+        </div>
+
+                <div class="campo">
+            <label for="campo-estudio">Campo de estudio</label>
+            <div class="selector-tipos">
+                <select id="campo-estudio" name="campoEstudio">
+                    <option value="" selected>Selecciona un campo de estudio</option>
+                </select>
+            </div>
+            <button type="button" id="crear-campo-estudio" class="boton-secundario" disabled>
+                Crear campo de estudio
+            </button>
+            <button type="button" id="editar-campo-estudio" class="boton-secundario" disabled>
+                Editar campo de estudio
+            </button>
+        </div>
+        <div class="campo">
+            <label for="modo-constructor-examen">Operación</label>
+            <div class="selector-tipos">
+                <select id="modo-constructor-examen">
+                    <option value="crear" selected>Crear un examen nuevo</option>
+                    <option value="editar">Editar un examen existente</option>
+                </select>
+            </div>
+        </div>
+        <div class="campo" id="contenedor-examen-existente" hidden>
+            <label for="examen-existente">Examen existente</label>
+            <div class="selector-tipos">
+                <select id="examen-existente" disabled>
+                    <option value="">Primero selecciona un campo de estudio</option>
+                </select>
+            </div>
+            <button type="button" id="cargar-examen-existente" class="boton-secundario" disabled>
+                Cargar examen
+            </button>
+        </div>
+<div class="campo">
+            <label for="titulo-examen">Nombre del examen</label>
+            <input type="text" id="titulo-examen"
+                placeholder="Ej. Evaluación de Cosmetología">
+        </div>
+
+        <div class="campo">
+            <label for="descripcion-examen">Descripción</label>
+            <textarea id="descripcion-examen" rows="3"
+                placeholder="Escribe una breve descripción del examen..."></textarea>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="titulo-seccion">
+            <span class="numero-seccion">02</span>
+            <div>
+                <h2>Importar preguntas</h2>
+                <p>Pega aquí las preguntas generadas con NotebookLM.</p>
+            </div>
+        </div>
+
+        <div class="instruccion">
+            Puedes combinar diferentes tipos de preguntas en un mismo bloque.
+            El constructor deberá identificarlas automáticamente.
+        </div>
+        <div class="selector-tipos">
+            <label for="tipo-pregunta">Selecciona un tipo de pregunta</label>
+            <select id="tipo-pregunta" name="tipo-pregunta">
+                <option value="">Selecciona un tipo de pregunta</option>
+                <option value="seleccion-unica">Selección única</option>
+                <option value="seleccion-simple-inversa">Selección simple inversa</option>
+                <option value="seleccion-multiple">Selección múltiple</option>
+                <option value="verdadero-falso">Verdadero o falso</option>
+                <option value="respuesta-corta">Respuesta corta</option>
+                <option value="desarrollo">Desarrollo</option>
+                <option value="completacion-opciones">Completación con opciones</option>
+                <option value="completacion-escritura">Completación mediante escritura</option>
+            </select>
+        </div>
+
+
+        <div class="campo">
+            <label for="contenido-preguntas">Contenido de las preguntas</label>
+            <textarea id="contenido-preguntas" class="editor-preguntas"
+                placeholder="Pega aquí el contenido copiado de NotebookLM..."
+                spellcheck="false"></textarea>
+
+            <div class="pie-editor">
+                <span>Admite múltiples preguntas y diferentes modalidades.</span>
+                <span id="contador-caracteres">0 caracteres</span>
+            </div>
+        </div>
+
+        <div class="acciones-importacion">
+            <button type="button" class="boton-secundario" id="limpiar-contenido">Limpiar contenido</button>
+            <button type="button" class="boton-principal" id="procesar-preguntas">Procesar preguntas →</button>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="titulo-seccion">
+            <span class="numero-seccion">03</span>
+            <div>
+                <h2>Vista previa del examen</h2>
+                <p>Comprueba cómo verán los estudiantes las preguntas.</p>
+            </div>
+        </div>
+
+        <div class="resumen-preguntas">
+            <div class="dato-resumen">
+                <span class="dato-numero" id="total-preguntas">0</span>
+                <span>Preguntas detectadas</span>
+            </div>
+            <div class="dato-resumen">
+                <span class="dato-numero" id="total-tipos">0</span>
+                <span>Tipos identificados</span>
+            </div>
+            <div class="dato-resumen">
+                <span class="dato-numero" id="total-errores">0</span>
+                <span>Errores detectados</span>
+            </div>
+        </div>
+
+        <div class="vista-vacia" id="estado-vista-previa">
+            <div class="icono-vacio">?</div>
+            <h3>Tu examen todavía no tiene preguntas</h3>
+            <p>
+                Pega el contenido de NotebookLM y procesa las preguntas
+                para visualizar aquí el examen.
+            </p>
+        </div>
+            <div id="lista-preguntas-preview" class="lista-preguntas-preview" aria-live="polite"></div>
+
+            <div class="acciones-examen">
+                <p id="estado-guardado-examen" class="estado-guardado-examen" role="status" aria-live="polite"></p>
+                <button type="button" id="guardar-examen" class="boton-principal" disabled>Guardar examen</button>
+            </div>
+    </section>
+
+    <footer class="pie-constructor">
+        <span>Constructor de Exámenes</span>
+        <span>Versión inicial</span>
+    </footer>
+
+    <div class="modal-overlay" id="modal-preguntas" aria-hidden="true">
+        <div class="modal-contenido" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-modal-preguntas">
+
+            <h2 id="titulo-modal-preguntas">Generar preguntas</h2>
+
+            <p>¿Cuántas preguntas deseas generar en NotebookLM?</p>
+
+            <label for="cantidad-preguntas">Cantidad de preguntas</label>
+            <input type="number" id="cantidad-preguntas"
+                min="1" step="1" value="5">
+
+            <div class="modal-acciones">
+                <button type="button" class="boton-cancelar-modal"
+                    id="cancelar-modal-preguntas">Cancelar</button>
+
+                <button type="button" class="boton-aceptar-modal"
+                    id="aceptar-modal-preguntas">Aceptar</button>
+            </div>
+
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal-soporte-tecnico" aria-hidden="true">
+        <div class="modal-contenido modal-soporte-contenido"
+            role="dialog" aria-modal="true"
+            aria-labelledby="titulo-modal-soporte">
+
+            <h2 id="titulo-modal-soporte">Soporte tecnico</h2>
+
+            <p>
+                Genera un contexto actualizado del proyecto para diagnosticar
+                problemas tecnicos con ayuda de ChatGPT.
+            </p>
+
+            <div class="soporte-opciones">
+                <button type="button" id="generar-diagnostico-general"
+                    class="boton-secundario">
+                    Diagnostico general
+                </button>
+
+                <button type="button" id="generar-diagnostico-completo"
+                    class="boton-principal">
+                    Diagnostico completo
+                </button>
+            </div>
+
+            <section class="guia-diagnostico">
+                <h3>&#191;Cu&#225;l diagn&#243;stico debes utilizar?</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>&#191;Qu&#233; est&#225; sucediendo?</th>
+                            <th>Diagn&#243;stico</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>NotebookLM genera mal una pregunta.</td>
+                            <td>General</td>
+                        </tr>
+                        <tr>
+                            <td>Un motor rechaza una pregunta inesperadamente.</td>
+                            <td>General</td>
+                        </tr>
+                        <tr>
+                            <td>Hay dudas sobre el formato de las preguntas.</td>
+                            <td>General</td>
+                        </tr>
+                        <tr>
+                            <td>Una pregunta aceptada no aparece en pantalla.</td>
+                            <td>Completo</td>
+                        </tr>
+                        <tr>
+                            <td>El constructor presenta errores de integraci&#243;n.</td>
+                            <td>Completo</td>
+                        </tr>
+                        <tr>
+                            <td>Hay problemas con botones, ventanas o visualizaci&#243;n.</td>
+                            <td>Completo</td>
+                        </tr>
+                        <tr>
+                            <td>El problema parece involucrar varios archivos.</td>
+                            <td>Completo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <label for="contenido-soporte-tecnico">
+                Contexto tecnico generado
+            </label>
+
+            <textarea id="contenido-soporte-tecnico"
+                class="editor-soporte"
+                readonly
+                placeholder="Selecciona el tipo de diagnostico para generar el contexto tecnico..."></textarea>
+
+            <p id="estado-soporte-tecnico" class="estado-soporte"></p>
+
+            <div class="modal-acciones">
+                <button type="button" id="cerrar-soporte-tecnico"
+                    class="boton-cancelar-modal">
+                    Cerrar
+                </button>
+
+                <button type="button" id="copiar-soporte-tecnico"
+                    class="boton-aceptar-modal" disabled>
+                    Copiar contexto
+                </button>
+            </div>
+
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal-validacion-academica" aria-hidden="true">
+        <div class="modal-contenido modal-validacion-contenido"
+            role="dialog" aria-modal="true"
+            aria-labelledby="titulo-modal-validacion">
+
+            <h2 id="titulo-modal-validacion">Validacion academica</h2>
+
+            <p>
+                Copia este prompt y pegalo en ChatGPT para solicitar la
+                revision academica independiente de todas las preguntas del examen.
+            </p>
+
+            <label for="contenido-prompt-validacion">
+                Prompt de validacion academica
+            </label>
+
+            <textarea id="contenido-prompt-validacion"
+                class="editor-validacion"
+                readonly
+                placeholder="El prompt de validacion aparecera aqui..."></textarea>
+
+            <p id="estado-validacion-academica" class="estado-validacion"></p>
+
+            <div class="modal-acciones">
+                <button type="button" id="cerrar-validacion-academica"
+                    class="boton-cancelar-modal">
+                    Cerrar
+                </button>
+
+                <button type="button" id="copiar-prompt-validacion"
+                    class="boton-aceptar-modal">
+                    Copiar prompt
+                </button>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+    <script type="module" src="../../recursos/js/proteccion-docente.js"></script>
+    <script type="module" src="./constructor-examenes.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

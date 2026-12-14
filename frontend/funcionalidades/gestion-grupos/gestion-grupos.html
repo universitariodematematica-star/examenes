@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Administración de Grupos | Constructor de Exámenes</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="gestion-grupos.css">
+</head>
+<body>
+
+    <main class="contenedor">
+
+        <a href="../../principal/panel-docente/panel-docente.html" class="enlace-panel-docente">
+            &larr; Volver al Panel Docente
+        </a>
+
+        <header class="encabezado">
+            <div>
+                <span class="sobretitulo">ADMINISTRACIÓN ACADÉMICA</span>
+                <h1>Administración de Grupos</h1>
+                <p>Crea grupos y organiza a los estudiantes de la plataforma.</p>
+            </div>
+
+            <div class="icono-encabezado">GR</div>
+        </header>
+
+        <section class="tarjeta-seccion">
+            <div class="seccion-encabezado">
+                <div class="icono-seccion">01</div>
+                <div>
+                    <h2>Crear un grupo</h2>
+                    <p>Registra un nuevo grupo para organizar a tus estudiantes.</p>
+                </div>
+            </div>
+
+            <div class="separador"></div>
+
+            <form id="formulario-grupo" class="formulario-grupo">
+                <div class="campo-grupo">
+                    <label for="nombre-grupo">Nombre del grupo</label>
+                    <input
+                        type="text"
+                        id="nombre-grupo"
+                        name="nombre-grupo"
+                        placeholder="Ej. Grupo A - Matemáticas"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="boton-crear">
+                    Crear grupo
+                </button>
+            </form>
+        </section>
+
+        <section class="tarjeta-seccion">
+            <div class="seccion-encabezado">
+                <div class="icono-seccion">02</div>
+                <div>
+                    <h2>Consultar grupos</h2>
+                    <p>Selecciona un grupo para administrar a sus estudiantes.</p>
+                </div>
+            </div>
+
+            <div class="separador"></div>
+
+            <div class="campo-consulta">
+                <label for="selector-grupos">Seleccionar grupo</label>
+                <select id="selector-grupos">
+                    <option value="">Selecciona un grupo</option>
+                </select>
+            </div>
+
+            <p id="mensaje-selector-grupos" role="status" hidden></p>
+
+            <div class="encabezado-integrantes">
+                <div>
+                    <h3 id="titulo-integrantes">Integrantes del grupo</h3>
+                    <p id="descripcion-integrantes">
+                        Selecciona un grupo para visualizar sus integrantes.
+                    </p>
+                </div>
+            </div>
+
+            <div id="controles-consulta" hidden>
+                <button
+                    type="button"
+                    id="boton-asignar-estudiantes"
+                >
+                    Asignar/desasignar alumnos a grupos
+                </button>
+            </div>
+
+            <div id="controles-asignacion" hidden>
+                <p id="contador-seleccionados" role="status">
+                    Estudiantes seleccionados: 0
+                </p>
+
+                <button
+                    type="button"
+                    id="boton-confirmar-asignacion"
+                    disabled
+                >
+                    Confirmar asignación
+                </button>
+            </div>
+
+            <div class="tabla-responsive">
+                <table class="tabla-estudiantes">
+                    <thead>
+                        <tr>
+                            <th id="encabezado-seleccion" hidden>Seleccionar</th>
+                            <th>N.º</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Cédula de identidad</th>
+                            <th>Correo electrónico</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-integrantes">
+                        <tr>
+                            <td colspan="6" class="mensaje-tabla">
+                                Selecciona un grupo para visualizar sus integrantes.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <span>Constructor de Exámenes</span>
+            <span>Administración académica de grupos</span>
+        </footer>
+
+    </main>
+
+    <script type="module" src="gestion-grupos.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>

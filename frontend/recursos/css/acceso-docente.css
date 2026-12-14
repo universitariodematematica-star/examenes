@@ -1,0 +1,146 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #f3f0f7, #e8e3ef);
+    color: #30263b;
+}
+
+.contenedor-acceso {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.tarjeta-acceso {
+    width: 100%;
+    max-width: 440px;
+    padding: 42px 38px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(48, 38, 59, 0.12);
+}
+
+.encabezado-acceso {
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+.etiqueta-acceso {
+    color: #76518e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.encabezado-acceso h1 {
+    margin: 14px 0 10px;
+    color: #4b2868;
+    font-size: 27px;
+}
+
+.encabezado-acceso p {
+    margin: 0;
+    color: #77717d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.campo-acceso {
+    margin-bottom: 21px;
+}
+
+.campo-acceso label {
+    display: block;
+    margin-bottom: 9px;
+    color: #40364a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.campo-acceso input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dcd6e2;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo-acceso input:focus {
+    border-color: #76518e;
+    box-shadow: 0 0 0 3px rgba(118, 81, 142, 0.12);
+}
+
+#boton-iniciar-sesion {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #5c3678;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#boton-iniciar-sesion:hover {
+    background: #48265f;
+}
+
+#boton-iniciar-sesion:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#estado-acceso {
+    min-height: 20px;
+    margin: 14px 0 0;
+    color: #b42318;
+    font-size: 13px;
+    text-align: center;
+}
+
+.enlace-recuperacion {
+    display: block;
+    margin: 12px auto 0;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #684486;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.enlace-recuperacion:hover {
+    text-decoration: underline;
+}
+
+.pie-acceso {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeaf1;
+    color: #89828e;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .tarjeta-acceso {
+        padding: 32px 24px;
+    }
+
+    .encabezado-acceso h1 {
+        font-size: 23px;
+    }
+}

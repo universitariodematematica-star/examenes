@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrado en cascada — Panel docente</title>
+    <link rel="stylesheet" href="./borrado.css">
+</head>
+<body>
+    <main class="contenedor-borrado">
+        <header class="encabezado-borrado">
+            <div>
+                <span class="etiqueta-modulo">Módulo 09 · Administración</span>
+                <h1>Borrado en cascada</h1>
+                <p class="subtitulo-borrado">
+                    Eliminación definitiva de alumnos, campos de estudio, exámenes e intentos específicos y sus registros asociados.
+                </p>
+            </div>
+            <a href="../../principal/panel-docente/panel-docente.html" class="btn-volver-panel">
+                &larr; Volver al panel docente
+            </a>
+        </header>
+
+        <div class="aviso-precaucion" role="alert">
+            <strong>Atención:</strong> Estas acciones eliminan información de forma permanente en Firebase y no se pueden deshacer.
+        </div>
+
+        <section class="grid-borrado" aria-label="Opciones de borrado">
+            <article class="tarjeta-borrado">
+                <h2>Alumno</h2>
+                <p>Elimina al alumno y en cascada sus intentos y calificaciones.</p>
+                <label for="selectBorrarAlumno">Seleccionar alumno</label>
+                <select id="selectBorrarAlumno">
+                    <option value="">Selecciona un alumno...</option>
+                </select>
+                <button type="button" id="btnBorrarAlumno" class="btn-borrar">Borrar alumno</button>
+            </article>
+
+            <article class="tarjeta-borrado">
+                <h2>Campo de estudio</h2>
+                <p>Elimina el campo de estudio y en cascada sus exámenes e intentos.</p>
+                <label for="selectBorrarCampo">Seleccionar campo de estudio</label>
+                <select id="selectBorrarCampo">
+                    <option value="">Selecciona un campo de estudio...</option>
+                </select>
+                <button type="button" id="btnBorrarCampo" class="btn-borrar">Borrar campo de estudio</button>
+            </article>
+
+            <article class="tarjeta-borrado">
+                <h2>Examen</h2>
+                <p>Elimina el examen y en cascada todos los intentos asociados.</p>
+                <label for="selectBorrarCampoExamen">Seleccionar campo de estudio</label>
+                <select id="selectBorrarCampoExamen">
+                    <option value="">Selecciona un campo de estudio...</option>
+                </select>
+                <label for="selectBorrarExamen">Seleccionar examen</label>
+                <select id="selectBorrarExamen" disabled>
+                    <option value="">Selecciona primero un campo de estudio...</option>
+                </select>
+                <button type="button" id="btnBorrarExamen" class="btn-borrar">Borrar examen</button>
+            </article>
+
+            <article class="tarjeta-borrado">
+                <h2>Intentos</h2>
+                <p>Selecciona el alumno, campo de estudio y examen para borrar un intento específico.</p>
+
+                <label for="selectIntentosAlumno">1. Alumno</label>
+                <select id="selectIntentosAlumno">
+                    <option value="">Selecciona un alumno...</option>
+                </select>
+
+                <label for="selectIntentosCampo">2. Campo de estudio</label>
+                <select id="selectIntentosCampo" disabled>
+                    <option value="">Selecciona primero un alumno...</option>
+                </select>
+
+                <label for="selectIntentosExamen">3. Examen</label>
+                <select id="selectIntentosExamen" disabled>
+                    <option value="">Selecciona primero un campo de estudio...</option>
+                </select>
+
+                <label>4. Intentos</label>
+                <div id="contenedorIntentos" class="lista-intentos" aria-live="polite">
+                    <p class="mensaje-intentos">Selecciona primero un examen...</p>
+                </div>
+
+                <label class="seleccionar-todos-intentos">
+                    <input type="checkbox" id="checkTodosIntentos" disabled>
+                    Seleccionar todos los eliminables
+                </label>
+
+                <button type="button" id="btnBorrarIntento" class="btn-borrar" disabled>
+                    Eliminar seleccionados
+                </button>
+            </article>
+        </section>
+
+        <section class="registro-estado" aria-live="polite">
+            <div class="registro-cabecera">
+                <h2>Estado de operación</h2>
+                <a href="../../principal/panel-docente/panel-docente.html" class="enlace-secundario">Ir al panel docente</a>
+            </div>
+            <p id="estadoBorrado" class="mensaje-estado">Listo. Selecciona un elemento y confirma para ejecutar el borrado.</p>
+        </section>
+    </main>
+
+    <script type="module" src="./borrado.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>

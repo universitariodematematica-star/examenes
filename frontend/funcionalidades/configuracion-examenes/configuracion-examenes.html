@@ -1,0 +1,336 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Configuración de Exámenes</title>
+    <link rel="stylesheet" href="../../recursos/css/configuracion-examenes.css">
+</head>
+<body>
+
+    <main class="contenedor-configuracion">
+
+        <header class="encabezado-configuracion">
+            <div>
+                <span class="etiqueta">HERRAMIENTA DOCENTE</span>
+                <h1>Configuración de Exámenes</h1>
+                <p>Establece las condiciones de aplicación de tus evaluaciones.</p>
+            </div>
+
+            <a href="../../principal/panel-docente/panel-docente.html"
+               class="boton-secundario">
+                Volver al Panel Docente
+            </a>
+        </header>
+
+        <section class="introduccion-configuracion">
+            <h2>Parámetros del examen</h2>
+            <p>
+                Define las fechas, el orden de las preguntas y su valor
+                antes de habilitar la evaluación.
+            </p>
+        </section>
+
+        <section class="bloque-configuracion seleccion-examen">
+            <h3>Seleccionar examen</h3>
+
+            <div class="grupo-campos">
+                <div class="campo">
+                    <label for="campo-estudio-configuracion">Campo de estudio</label>
+                    <select id="campo-estudio-configuracion" name="campoEstudioId">
+                        <option value="">Selecciona un campo de estudio</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="examen-configuracion">Examen</label>
+                    <select id="examen-configuracion" name="examenId" disabled>
+                        <option value="">Primero selecciona un campo de estudio</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <form id="formulario-configuracion">
+
+            <section class="bloque-configuracion">
+                <h3>1. Parámetros de presentación</h3>
+
+                <div class="grupo-campos">
+                    <div class="campo">
+                        <label for="duracion-minutos">Duración por intento (minutos)</label>
+                        <input
+                            type="number"
+                            id="duracion-minutos"
+                            name="duracionMinutos"
+                            min="1"
+                            step="1"
+                            placeholder="Ej. 45"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="acciones-disponibilidad">
+                    <button type="submit" id="guardar-disponibilidad" class="boton-secundario">
+                        Guardar parámetros
+                    </button>
+                    <p id="estado-disponibilidad" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+        </form>
+
+        <form id="formulario-aleatorizacion">
+
+            <section class="bloque-configuracion">
+                <h3>2. Orden de las preguntas y respuestas</h3>
+
+                <div class="opciones-aleatorizacion">
+                    <label class="opcion-configuracion" for="aleatorizar-preguntas">
+                        <input type="checkbox" id="aleatorizar-preguntas" name="aleatorizarPreguntas">
+                        <span>
+                            <strong>Aleatorizar las preguntas</strong>
+                            <small>Presentar las preguntas en un orden aleatorio.</small>
+                        </span>
+                    </label>
+
+                    <label class="opcion-configuracion" for="aleatorizar-respuestas">
+                        <input type="checkbox" id="aleatorizar-respuestas" name="aleatorizarRespuestas">
+                        <span>
+                            <strong>Aleatorizar las respuestas</strong>
+                            <small>Modificar el orden de las opciones de respuesta de cada pregunta.</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="acciones-disponibilidad">
+                    <button type="submit" id="guardar-aleatorizacion" class="boton-secundario">
+                        Guardar aleatorización
+                    </button>
+                    <p id="estado-aleatorizacion" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+        </form>
+
+            <section class="bloque-configuracion" id="seccion-seleccion-preguntas">
+                <h3>3. Selección de preguntas</h3>
+
+                <div class="campo">
+                    <label for="cantidad-preguntas">Cantidad de preguntas del examen</label>
+                    <input
+                        type="number"
+                        id="cantidad-preguntas"
+                        name="cantidadPreguntas"
+                        min="1"
+                        step="1"
+                        placeholder="Ej. 20"
+                    >
+                    <small id="total-preguntas-disponibles"></small>
+                </div>
+
+                <div class="opciones-puntuacion">
+                    <label class="opcion-configuracion" for="seleccion-aleatoria-fija">
+                        <input
+                            type="radio"
+                            id="seleccion-aleatoria-fija"
+                            name="modalidadSeleccion"
+                            value="aleatoria-fija"
+                            checked
+                        >
+                        <span>
+                            <strong>Selección aleatoria: mismo examen para todos</strong>
+                            <small>Se elige una vez el conjunto de preguntas y se conserva para todos los estudiantes.</small>
+                        </span>
+                    </label>
+
+                    <label class="opcion-configuracion" for="seleccion-aleatoria-estudiante">
+                        <input
+                            type="radio"
+                            id="seleccion-aleatoria-estudiante"
+                            name="modalidadSeleccion"
+                            value="aleatoria-estudiante"
+                        >
+                        <span>
+                            <strong>Selección aleatoria: examen diferente por estudiante</strong>
+                            <small>Cada estudiante recibe una selección aleatoria según la cantidad establecida.</small>
+                        </span>
+                    </label>
+
+                    <label class="opcion-configuracion" for="seleccion-manual">
+                        <input
+                            type="radio"
+                            id="seleccion-manual"
+                            name="modalidadSeleccion"
+                            value="manual"
+                        >
+                        <span>
+                            <strong>Selección manual del docente</strong>
+                            <small>El docente elige las preguntas que integrarán el examen.</small>
+                        </span>
+                    </label>
+
+                    <label class="opcion-configuracion" for="seleccion-combinada">
+                        <input
+                            type="radio"
+                            id="seleccion-combinada"
+                            name="modalidadSeleccion"
+                            value="combinada"
+                        >
+                        <span>
+                            <strong>Selección combinada</strong>
+                            <small>El docente establece preguntas obligatorias y el sistema selecciona las restantes.</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="campo" id="informacion-seleccion-aleatoria" style="margin-top: 8px;">
+                    <strong>Selección aleatoria de preguntas por intento</strong>
+                    <small>En cada intento se seleccionan preguntas aleatorias del banco disponible, independientemente de si aparecieron en intentos anteriores del mismo estudiante.</small>
+                </div>
+                <div id="contenedor-seleccion-manual"></div>
+
+                <div id="contenedor-seleccion-combinada" hidden>
+                    <div id="contenedor-preguntas-obligatorias"></div>
+
+                    <div class="bloque-subopciones-combinadas">
+                        <h4>¿Cómo se distribuirán las preguntas restantes?</h4>
+                        <div class="opciones-puntuacion">
+                        <label class="opcion-configuracion" for="combinada-fija">
+                            <input
+                                type="radio"
+                                id="combinada-fija"
+                                name="modalidadCombinada"
+                                value="fija"
+                                checked
+                            >
+                            <span>
+                                <strong>Mismo conjunto para todos</strong>
+                                <small>Se fija una vez el complemento aleatorio.</small>
+                            </span>
+                        </label>
+
+                        <label class="opcion-configuracion" for="combinada-estudiante">
+                            <input
+                                type="radio"
+                                id="combinada-estudiante"
+                                name="modalidadCombinada"
+                                value="por-estudiante"
+                            >
+                            <span>
+                                <strong>Complemento diferente por estudiante</strong>
+                                <small>Las preguntas obligatorias se mantienen y las restantes varían.</small>
+                            </span>
+                        </label>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="acciones-disponibilidad">
+                    <button type="button" id="guardar-seleccion-preguntas" class="boton-secundario">
+                        Guardar selección de preguntas
+                    </button>
+                    <p id="estado-seleccion-preguntas" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+        <form id="formulario-puntuacion">
+            <section class="bloque-configuracion">
+                <h3>4. Valor de las preguntas</h3>
+
+                <div class="campo">
+                    <label for="puntuacion-maxima">Puntuación máxima del examen</label>
+                    <input
+                        type="number"
+                        id="puntuacion-maxima"
+                        name="puntuacionMaxima"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Ej. 20.00"
+                    >
+                </div>
+
+                <div class="opciones-puntuacion">
+                    <label class="opcion-configuracion" for="puntuacion-uniforme">
+                        <input
+                            type="radio"
+                            id="puntuacion-uniforme"
+                            name="modalidadPuntuacion"
+                            value="uniforme"
+                            checked
+                        >
+                        <span>
+                            <strong>El mismo valor para todas las preguntas</strong>
+                            <small>Establecer una puntuación común para todo el examen.</small>
+                        </span>
+                    </label>
+
+                    <div class="campo">
+                        <label for="valor-pregunta">Valor de cada pregunta</label>
+                        <input
+                            type="number"
+                            id="valor-pregunta"
+                            name="valorPregunta"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Ej. 1.00"
+                        >
+                    </div>
+
+                    <label class="opcion-configuracion" for="puntuacion-individual">
+                        <input
+                            type="radio"
+                            id="puntuacion-individual"
+                            name="modalidadPuntuacion"
+                            value="individual"
+                        >
+                        <span>
+                            <strong>Asignar un valor individual a cada pregunta</strong>
+                            <small>Permitir que cada pregunta tenga una puntuación diferente.</small>
+                        </span>
+                    </label>
+
+                    <div id="contenedor-valores-individuales"></div>
+                </div>
+
+                <div class="acciones-disponibilidad">
+                    <button type="submit" id="guardar-puntuacion" class="boton-secundario">
+                        Guardar puntuación
+                    </button>
+                    <p id="estado-puntuacion" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+        </form>
+
+                <section class="bloque-configuracion" id="seccion-estado-examen">
+            <h3>5. Estado del examen</h3>
+
+            <p>Determina si el examen permanece como borrador o est&aacute; publicado.</p>
+
+            <div class="campo">
+                <label for="selector-estado-examen">Estado del examen</label>
+                <select id="selector-estado-examen">
+                    <option value="borrador">Borrador</option>
+                    <option value="publicado">Publicado</option>
+                </select>
+            </div>
+
+            <div class="acciones-disponibilidad">
+                <button type="button" id="guardar-estado-examen" class="boton-secundario">
+                    Guardar estado
+                </button>
+                <p id="estado-estado-examen" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+<footer class="pie-configuracion">
+            Configuración de Exámenes · Administración docente
+        </footer>
+
+    </main>
+
+    <script type="module" src="../../recursos/js/proteccion-configuracion-examenes.js"></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>
+

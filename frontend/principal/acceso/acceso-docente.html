@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Acceso docente | Constructor de Exámenes</title>
+    <link rel="stylesheet" href="../../recursos/css/acceso-docente.css">
+</head>
+<body>
+
+    <main class="contenedor-acceso">
+        <section class="tarjeta-acceso">
+
+            <header class="encabezado-acceso">
+                <span class="etiqueta-acceso">PLATAFORMA ACADÉMICA</span>
+                <h1>Constructor de Exámenes</h1>
+                <p>Acceso exclusivo para docentes administradores.</p>
+            </header>
+
+            <form id="formulario-acceso-docente">
+
+                <div class="campo-acceso">
+                    <label for="correo-docente">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="correo-docente"
+                        name="correo"
+                        placeholder="docente@correo.com"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="campo-acceso">
+                    <label for="contrasena-docente">Contraseña</label>
+                    <input
+                        type="password"
+                        id="contrasena-docente"
+                        name="contrasena"
+                        placeholder="Escribe tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="boton-iniciar-sesion">
+                    Iniciar sesión
+                </button>
+
+                <p id="estado-acceso" role="alert" aria-live="polite"></p>
+
+                <button
+                    type="button"
+                    id="recuperar-contrasena"
+                    class="enlace-recuperacion"
+                >
+                    ¿Olvidaste tu contraseña?
+                </button>
+
+            </form>
+
+            <footer class="pie-acceso">
+                Acceso restringido a personal docente autorizado.
+            </footer>
+
+        </section>
+    </main>
+
+    <script type="module" src="../../recursos/js/acceso-docente.js"></script>
+</body>
+</html>

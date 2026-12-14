@@ -1,0 +1,264 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Ficha del examen</title>
+    <link rel="stylesheet" href="administracion-examenes.css">
+</head>
+<body>
+
+    <main class="contenedor-administracion">
+
+        <header class="encabezado-administracion">
+            <div>
+                <span class="etiqueta-administracion">HERRAMIENTA DOCENTE</span>
+                <h1>Ficha del examen</h1>
+                <p>Resume las propiedades del examen y permite desplegar sus preguntas.</p>
+            </div>
+
+            <a
+                href="../../principal/panel-docente/panel-docente.html"
+                class="boton-secundario"
+            >
+                Volver al Panel Docente
+            </a>
+        </header>
+
+        <section class="introduccion-administracion">
+            <h2>Catálogo de exámenes</h2>
+            <p>
+                Filtra por campo de estudio y selecciona un examen para cargar
+                automáticamente sus propiedades y preguntas.
+            </p>
+        </section>
+
+        <section class="bloque-administracion">
+            <h3>Seleccionar examen</h3>
+
+            <div class="grupo-selectores">
+                <div class="campo">
+                    <label for="campo-estudio-administracion">Campo de estudio</label>
+                    <select id="campo-estudio-administracion">
+                        <option value="">Cargando campos de estudio...</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="examen-administracion">Examen</label>
+                    <select id="examen-administracion" disabled>
+                        <option value="">Cargando exámenes...</option>
+                    </select>
+                </div>
+            </div>
+
+            <p
+                id="estado-catalogo"
+                class="mensaje-estado"
+                role="status"
+                aria-live="polite"
+            ></p>
+        </section>
+
+        <section id="detalle-examen" class="bloque-administracion" hidden>
+
+            <div class="encabezado-detalle">
+                <div>
+                    <span class="etiqueta-administracion">EXAMEN SELECCIONADO</span>
+                    <h2 id="nombre-examen-detalle">Nombre del examen</h2>
+                    <p id="nombre-campo-detalle"></p>
+                </div>
+
+                <span id="estado-examen-detalle" class="estado-examen"></span>
+            </div>
+
+            <section class="seccion-detalle">
+                <h3>Duración del examen</h3>
+
+                <div class="rejilla-informacion">
+                    
+
+                    
+
+                    
+
+                    <div class="dato-informacion">
+                        <span>Duración por intento</span>
+                        <strong id="duracion-detalle">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seccion-detalle">
+                <h3>Presentación del examen</h3>
+
+                <div class="rejilla-informacion">
+                    <div class="dato-informacion">
+                        <span>Aleatorización de preguntas</span>
+                        <strong id="aleatorizar-preguntas-detalle">—</strong>
+                    </div>
+
+                    <div class="dato-informacion">
+                        <span>Aleatorización de respuestas</span>
+                        <strong id="aleatorizar-respuestas-detalle">—</strong>
+                    </div>
+
+                    <div class="dato-informacion">
+                        <span>Cantidad de preguntas</span>
+                        <strong id="cantidad-preguntas-detalle">—</strong>
+                    </div>
+
+                    <div class="dato-informacion">
+                        <span>Modalidad de selección</span>
+                        <strong id="modalidad-seleccion-detalle">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seccion-detalle">
+                <h3>Batería de preguntas</h3>
+
+                <p class="descripcion-bateria">
+                    Total de preguntas activas disponibles en el banco de este examen,
+                    independientemente de su selección o de los filtros de presentación.
+                </p>
+
+                <div class="resumen-bateria">
+                    <div class="total-bateria">
+                        <span>Total de preguntas disponibles</span>
+                        <strong id="total-bateria-preguntas">—</strong>
+                    </div>
+
+                    <div class="rejilla-informacion">
+                        <div class="dato-informacion">
+                            <span>Selección única</span>
+                            <strong id="bateria-seleccion-unica">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Selección simple inversa</span>
+                            <strong id="bateria-seleccion-simple-inversa">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Selección múltiple</span>
+                            <strong id="bateria-seleccion-multiple">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Verdadero / Falso</span>
+                            <strong id="bateria-verdadero-falso">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Respuesta corta</span>
+                            <strong id="bateria-respuesta-corta">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Desarrollo</span>
+                            <strong id="bateria-desarrollo">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Completación con opciones</span>
+                            <strong id="bateria-completacion-opciones">—</strong>
+                        </div>
+
+                        <div class="dato-informacion">
+                            <span>Completación por escritura</span>
+                            <strong id="bateria-completacion-escritura">—</strong>
+                        </div>
+                    </div>
+
+                    <p id="estado-bateria" class="mensaje-estado" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section class="seccion-detalle">
+                <h3>Calificación</h3>
+
+                <div class="rejilla-informacion">
+                    <div class="dato-informacion">
+                        <span>Puntuación máxima</span>
+                        <strong id="puntuacion-maxima-detalle">—</strong>
+                    </div>
+
+                    <div class="dato-informacion">
+                        <span>Modalidad de puntuación</span>
+                        <strong id="modalidad-puntuacion-detalle">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seccion-detalle">
+                <h3>Todas las propiedades del examen</h3>
+                <p class="descripcion-bateria">
+                    Relación completa de atributos y valores registrados para el examen seleccionado.
+                </p>
+                <div id="todas-propiedades-examen" class="rejilla-propiedades"></div>
+            </section>
+
+            <section class="seccion-detalle">
+                <div class="cabecera-seccion-colapsable">
+                    <h3>Preguntas, opciones y respuestas correctas</h3>
+                    <div class="controles-colapsable">
+                        <button
+                            type="button"
+                            id="boton-alternar-banco-preguntas"
+                            class="boton-secundario boton-pequeno"
+                            aria-expanded="true"
+                            aria-controls="cuerpo-banco-preguntas"
+                        >
+                            Contraer preguntas
+                        </button>
+                    </div>
+                </div>
+
+                <div id="cuerpo-banco-preguntas" class="cuerpo-colapsable">
+                    <p id="estado-preguntas-detalle" class="mensaje-estado" role="status" aria-live="polite"></p>
+                    <div id="lista-preguntas-examen" class="lista-preguntas"></div>
+                </div>
+            </section>
+
+            <section class="seccion-acciones">
+                <h3>Opciones de administración</h3>
+
+                <p>
+                    Para modificar los parámetros del examen,
+                    accede al módulo de Configuración de Exámenes.
+                </p>
+
+                <a
+                    id="enlace-editar-configuracion"
+                    class="boton-principal"
+                    href="#"
+                >
+                    Editar configuración
+                </a>
+            </section>
+
+        </section>
+
+        <p
+            id="estado-detalle"
+            class="mensaje-estado"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <footer class="pie-administracion">
+            Administración de Exámenes · Administración docente
+        </footer>
+
+    </main>
+
+    <script
+        type="module"
+        src="../../recursos/js/proteccion-administracion-examenes.js"
+    ></script>
+    <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
+</body>
+</html>
+

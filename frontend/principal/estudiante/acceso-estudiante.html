@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Acceso estudiante | Constructor de Exámenes</title>
+    <link rel="stylesheet" href="../../recursos/css/acceso-estudiante.css">
+</head>
+<body>
+
+    <main class="contenedor-acceso">
+
+        <section class="panel-presentacion">
+            <div class="marca-plataforma">
+                <span class="marca-icono">CE</span>
+                <span>CONSTRUCTOR DE EXÁMENES</span>
+            </div>
+
+            <div class="contenido-presentacion">
+                <span class="etiqueta-presentacion">TU ESPACIO ACADÉMICO</span>
+
+                <h1>Aprende, evalúa y alcanza tus objetivos.</h1>
+
+                <p>
+                    Accede a tus evaluaciones, consulta tus resultados
+                    y mantente al día con tu progreso académico.
+                </p>
+
+                <div class="elemento-decorativo">
+                    <div class="circulo circulo-uno"></div>
+                    <div class="circulo circulo-dos"></div>
+                    <div class="tarjeta-decorativa">
+                        <span class="icono-tarjeta">✓</span>
+                        <div>
+                            <strong>Tu progreso académico</strong>
+                            <span>Un espacio para seguir avanzando</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="pie-presentacion">
+                Plataforma académica
+            </footer>
+        </section>
+
+        <section class="panel-formulario">
+
+            <div class="tarjeta-acceso">
+
+                <header class="encabezado-acceso">
+                    <span class="etiqueta-acceso">BIENVENIDO</span>
+                    <h2>Acceso al estudiante</h2>
+                    <p>
+                        Ingresa tus credenciales para entrar a tu
+                        espacio académico.
+                    </p>
+                </header>
+
+                <form id="formulario-acceso-estudiante">
+
+                    <div class="campo-acceso">
+                        <label for="correo-estudiante">
+                            Correo electrónico
+                        </label>
+
+                        <input
+                            type="email"
+                            id="correo-estudiante"
+                            name="correo"
+                            placeholder="estudiante@correo.com"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo-acceso">
+                        <label for="contrasena-estudiante">
+                            Contraseña
+                        </label>
+
+                        <input
+                            type="password"
+                            id="contrasena-estudiante"
+                            name="contrasena"
+                            placeholder="Escribe tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" id="boton-iniciar-sesion">
+                        Iniciar sesión
+                    </button>
+
+                    <p id="estado-acceso" role="alert" aria-live="polite"></p>
+
+                </form>
+
+                <footer class="pie-acceso">
+                    <span class="icono-seguridad">●</span>
+                    Acceso exclusivo para estudiantes registrados.
+                </footer>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="../../recursos/js/acceso-estudiante.js"></script>
+</body>
+</html>

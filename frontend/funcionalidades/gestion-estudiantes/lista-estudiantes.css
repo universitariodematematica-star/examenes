@@ -1,0 +1,229 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #F4F6FA;
+    color: #202938;
+    font-family: 'Inter', sans-serif;
+}
+
+.contenedor {
+    width: min(1200px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 36px 0;
+}
+
+.enlace-panel-docente {
+    display: inline-block;
+    margin-bottom: 30px;
+    color: #5C1D53;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.enlace-panel-docente:hover {
+    text-decoration: underline;
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.sobretitulo {
+    color: #77718A;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.encabezado h1 {
+    margin: 9px 0;
+    color: #29243B;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.encabezado p {
+    margin: 0;
+    color: #77788A;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.icono-encabezado {
+    display: flex;
+    width: 58px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: #EEE6F0;
+    color: #5C1D53;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.tarjeta-listado {
+    padding: 30px;
+    border: 1px solid #E9E8EF;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 20px rgba(35, 27, 55, 0.04);
+}
+
+.listado-encabezado h2 {
+    margin: 0 0 7px;
+    color: #29243B;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.listado-encabezado p {
+    margin: 0;
+    color: #858494;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.separador {
+    height: 1px;
+    margin: 24px 0;
+    background: #EEEAF1;
+}
+
+.tabla-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-estudiantes {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.tabla-estudiantes thead {
+    background: #F5F1F6;
+}
+
+.tabla-estudiantes th {
+    padding: 16px 14px;
+    color: #5C1D53;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.tabla-estudiantes td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #EEEAF1;
+    color: #555467;
+    line-height: 1.5;
+}
+
+.tabla-estudiantes tbody tr:nth-child(even) {
+    background: #FBFAFC;
+}
+
+.tabla-estudiantes tbody tr:hover {
+    background: #F7F3F8;
+}
+
+.tabla-estudiantes .mensaje-tabla {
+    padding: 32px 16px;
+    color: #858494;
+    text-align: center;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 30px;
+    padding: 20px 4px;
+    border-top: 1px solid #E7E5EB;
+    color: #92909D;
+    font-size: 11px;
+}
+
+@media (max-width: 650px) {
+    .contenedor {
+        width: calc(100% - 28px);
+        padding-top: 24px;
+    }
+
+    .encabezado h1 {
+        font-size: 24px;
+    }
+
+    .tarjeta-listado {
+        padding: 20px;
+    }
+
+    .tabla-estudiantes {
+        min-width: 850px;
+    }
+
+    footer {
+        flex-direction: column;
+    }
+}
+
+/* Botón principal: confirmar asignación */
+#boton-confirmar-asignacion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 26px;
+    border: 1px solid #5C1D53;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6D2863, #5C1D53);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(92, 29, 83, 0.18);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+#boton-confirmar-asignacion:hover:not(:disabled) {
+    background: linear-gradient(135deg, #7B3470, #68245E);
+    box-shadow: 0 6px 14px rgba(92, 29, 83, 0.25);
+    transform: translateY(-2px);
+}
+
+#boton-confirmar-asignacion:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(92, 29, 83, 0.18);
+}
+
+#boton-confirmar-asignacion:focus-visible {
+    outline: 3px solid rgba(92, 29, 83, 0.25);
+    outline-offset: 3px;
+}
+
+#boton-confirmar-asignacion:disabled {
+    border-color: #D9D7DF;
+    background: #E9E7ED;
+    color: #9995A2;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+/* Separación entre los controles de asignación y la tabla */
+#controles-asignacion {
+    margin-bottom: 20px;
+}

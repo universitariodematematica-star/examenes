@@ -1,0 +1,340 @@
+﻿import { auth } from "../../configuracion/firebase/firebase-auth.js";
+import { API_BASE } from "../../configuracion/api.js";
+import { crearMotorTiempoAleatorizacion } from "./motores/motor-tiempo-aleatorizacion.js";
+import { crearMotorSeleccionPreguntas } from "./motores/motor-seleccion-preguntas.js";
+import { crearMotorPuntuacion } from "./motores/motor-puntuacion.js";
+
+const selectorCampo = document.getElementById("campo-estudio-configuracion");
+const selectorExamen = document.getElementById("examen-configuracion");
+
+const API = API_BASE + "/api/docente/examenes";
+
+function establecerOpcion(selector, texto) {
+    selector.replaceChildren();
+
+    const opcion = document.createElement("option");
+    opcion.value = "";
+    opcion.textContent = texto;
+
+    selector.appendChild(opcion);
+}
+
+async function obtenerToken() {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+        throw new Error("No hay una sesión docente activa.");
+    }
+
+    return await usuario.getIdToken();
+}
+
+async function cargarCamposEstudio() {
+    establecerOpcion(selectorCampo, "Cargando campos de estudio...");
+    selectorCampo.disabled = true;
+
+    establecerOpcion(selectorExamen, "Primero selecciona un campo de estudio");
+    selectorExamen.disabled = true;
+
+    const parametros = new URLSearchParams(window.location.search);
+    const campoSolicitado = parametros.get("campoEstudioId");
+    const examenSolicitado = parametros.get("examenId");
+
+    try {
+        const token = await obtenerToken();
+
+        const respuesta = await fetch(`${API}/campos-estudio`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron consultar los campos de estudio.");
+        }
+
+        const datos = await respuesta.json();
+
+        establecerOpcion(selectorCampo, "Selecciona un campo de estudio");
+
+        for (const campo of datos.campos || []) {
+            const opcion = document.createElement("option");
+            opcion.value = campo.id;
+            opcion.textContent = campo.nombre;
+
+            selectorCampo.appendChild(opcion);
+        }
+
+        selectorCampo.disabled = false;
+
+        if (!datos.campos || datos.campos.length === 0) {
+            establecerOpcion(selectorCampo, "No hay campos de estudio registrados");
+            return;
+        }
+
+        const campoExiste = datos.campos.some(
+            (campo) => campo.id === campoSolicitado
+        );
+
+        if (campoSolicitado && campoExiste) {
+            selectorCampo.value = campoSolicitado;
+
+            await cargarExamenes(campoSolicitado);
+
+            const examenExiste = Array.from(selectorExamen.options).some(
+                (opcion) => opcion.value === examenSolicitado
+            );
+
+            if (examenSolicitado && examenExiste) {
+                selectorExamen.value = examenSolicitado;
+
+                selectorExamen.dispatchEvent(
+                    new Event("change")
+                );
+            }
+        }
+
+    } catch (error) {
+        console.error("Error al cargar los campos de estudio:", error);
+        establecerOpcion(selectorCampo, "No se pudieron cargar los campos");
+        selectorCampo.disabled = true;
+    }
+}
+
+async function cargarExamenes(campoEstudioId) {
+    establecerOpcion(selectorExamen, "Cargando exámenes...");
+    selectorExamen.disabled = true;
+
+    try {
+        const token = await obtenerToken();
+
+        const respuesta = await fetch(
+            `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron consultar los exámenes.");
+        }
+
+        const datos = await respuesta.json();
+        const examenes = datos.examenes || [];
+
+        establecerOpcion(
+            selectorExamen,
+            examenes.length > 0
+                ? "Selecciona un examen"
+                : "No hay exámenes en este campo"
+        );
+
+        for (const examen of examenes) {
+            const opcion = document.createElement("option");
+            opcion.value = examen.id;
+            opcion.textContent = examen.nombre;
+
+            selectorExamen.appendChild(opcion);
+        }
+
+        selectorExamen.disabled = examenes.length === 0;
+
+    } catch (error) {
+        console.error("Error al cargar los exámenes:", error);
+        establecerOpcion(selectorExamen, "No se pudieron cargar los exámenes");
+        selectorExamen.disabled = true;
+    }
+}
+
+selectorCampo.addEventListener("change", async () => {
+    const campoEstudioId = selectorCampo.value;
+
+    if (!campoEstudioId) {
+        establecerOpcion(selectorExamen, "Primero selecciona un campo de estudio");
+        selectorExamen.disabled = true;
+        return;
+    }
+
+    await cargarExamenes(campoEstudioId);
+});
+
+
+// Elementos del estado del examen
+const selectorEstadoExamen = document.getElementById("selector-estado-examen");
+const botonGuardarEstadoExamen = document.getElementById("guardar-estado-examen");
+const estadoEstadoExamen = document.getElementById("estado-estado-examen");
+
+const motorTiempoAleatorizacion = crearMotorTiempoAleatorizacion({
+    selectorCampo,
+    selectorExamen,
+    obtenerToken,
+    API
+});
+async function cargarDisponibilidad() {
+    const campoEstudioId = selectorCampo.value;
+    const examenId = selectorExamen.value;
+    motorTiempoAleatorizacion.limpiar();
+
+    estadoEstadoExamen.textContent = '';
+
+    if (!campoEstudioId || !examenId) {
+        return;
+    }
+
+    try {
+        const token = await obtenerToken();
+
+        const respuesta = await fetch(
+            `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/configuracion`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.error || "No se pudo consultar la disponibilidad.");
+        }
+
+        selectorEstadoExamen.value = datos.estado || "borrador";
+
+        motorTiempoAleatorizacion.cargar(datos.configuracion);
+
+    } catch (error) {
+        console.error("Error al consultar la disponibilidad:", error);
+        motorTiempoAleatorizacion.mostrarError(error.message);
+    }
+}
+
+selectorExamen.addEventListener("change", cargarDisponibilidad);
+botonGuardarEstadoExamen.addEventListener("click", async () => {
+    const campoEstudioId = selectorCampo.value;
+    const examenId = selectorExamen.value;
+    const estado = selectorEstadoExamen.value;
+
+    if (!campoEstudioId || !examenId) {
+        estadoEstadoExamen.classList.remove("estado-guardado");
+        estadoEstadoExamen.classList.add("estado-pendiente");
+        estadoEstadoExamen.textContent = "Primero selecciona un campo de estudio y un examen.";
+        return;
+    }
+
+    if (!["borrador", "publicado"].includes(estado)) {
+        estadoEstadoExamen.classList.remove("estado-guardado");
+        estadoEstadoExamen.classList.add("estado-pendiente");
+        estadoEstadoExamen.textContent = "El estado seleccionado no es valido.";
+        return;
+    }
+
+    botonGuardarEstadoExamen.disabled = true;
+    estadoEstadoExamen.classList.remove("estado-guardado", "estado-pendiente");
+    estadoEstadoExamen.textContent = "Guardando...";
+
+    try {
+        const token = await obtenerToken();
+
+        const respuesta = await fetch(
+            `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/estado`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ estado })
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.error || "No se pudo guardar el estado del examen.");
+        }
+
+        selectorEstadoExamen.value = datos.estado || estado;
+        estadoEstadoExamen.classList.remove("estado-pendiente");
+        estadoEstadoExamen.classList.add("estado-guardado");
+        estadoEstadoExamen.textContent = "Estado guardado correctamente.";
+
+    } catch (error) {
+        console.error("Error al guardar el estado del examen:", error);
+        estadoEstadoExamen.classList.remove("estado-guardado");
+        estadoEstadoExamen.classList.add("estado-pendiente");
+        estadoEstadoExamen.textContent = "Error al guardar: " + error.message;
+    } finally {
+        botonGuardarEstadoExamen.disabled = false;
+    }
+});
+
+cargarCamposEstudio();
+// INICIO: CARGA Y VISUALIZACION DE PREGUNTAS
+
+
+function actualizarVisualizacionPuntuacion() {
+    const modalidad = document.querySelector(
+        'input[name="modalidadPuntuacion"]:checked'
+    )?.value || "uniforme";
+
+    const valorUniforme = document.getElementById("valor-pregunta")?.value || "";
+
+    document.querySelectorAll(".puntuacion-pregunta").forEach((bloque) => {
+        const textoPuntuacion = bloque.querySelector(".puntuacion-valor-uniforme");
+
+        if (!textoPuntuacion) return;
+
+        if (modalidad === "uniforme") {
+            textoPuntuacion.textContent = valorUniforme
+                ? `${valorUniforme} puntos`
+                : "Sin asignar";
+        } else {
+            textoPuntuacion.textContent = "Consultar valor en la sección 4";
+        }
+    });
+}
+
+document.querySelectorAll('input[name="modalidadPuntuacion"]').forEach((opcion) => {
+    opcion.addEventListener("change", actualizarVisualizacionPuntuacion);
+});
+
+document.getElementById("valor-pregunta")?.addEventListener(
+    "input",
+    actualizarVisualizacionPuntuacion
+);
+
+// FIN: CARGA Y VISUALIZACION DE PREGUNTAS
+
+
+// INICIO: CONFIGURACION DE PUNTUACION
+
+let motorPuntuacion;
+
+const motorSeleccionPreguntas = crearMotorSeleccionPreguntas({
+    selectorCampo,
+    selectorExamen,
+    obtenerToken,
+    API,
+    alCargarPreguntas: () => motorPuntuacion?.renderizarValoresIndividuales(),
+    actualizarVisualizacionPuntuacion
+});
+
+motorPuntuacion = crearMotorPuntuacion({
+    selectorCampo,
+    selectorExamen,
+    obtenerToken,
+    API,
+    obtenerPreguntasDisponibles: () => motorSeleccionPreguntas.getPreguntasDisponibles(),
+    mostrarInformacionPregunta: (contenedor, pregunta) =>
+        motorSeleccionPreguntas.mostrarInformacionPregunta(contenedor, pregunta),
+    actualizarVisualizacionPuntuacion
+});
+
+// FIN: CONFIGURACION DE PUNTUACION
+

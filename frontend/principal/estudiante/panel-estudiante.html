@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del estudiante | EVALUACIONES ACADÉMICAS</title>
+    <link rel="stylesheet" href="../../recursos/css/panel-estudiante.css">
+</head>
+<body>
+
+    <div class="estructura-panel">
+
+        <aside class="barra-lateral">
+            <div class="marca">
+                <div class="marca-icono">EA</div>
+                <div>
+                    <h2>EVALUACIONES ACADÉMICAS</h2>
+                </div>
+            </div>
+
+            <div class="perfil-lateral">
+                <div class="avatar" id="avatar-estudiante">E</div>
+                <div class="datos-laterales">
+                    <strong id="nombre-estudiante">Estudiante</strong>
+                    <span>Área de estudiante</span>
+                </div>
+            </div>
+
+            <nav class="navegacion">
+                <span class="titulo-menu">MENÚ PRINCIPAL</span>
+
+                <button class="opcion-menu activa" type="button" data-seccion="inicio">
+                    <span class="icono-menu">⌂</span>
+                    <span>Inicio</span>
+                </button>
+
+                <button class="opcion-menu" type="button" data-seccion="examenes">
+                    <span class="icono-menu">▤</span>
+                    <span>Mis exámenes</span>
+                </button>
+
+                <button class="opcion-menu" type="button" data-seccion="calificaciones">
+                    <span class="icono-menu">▥</span>
+                    <span>Mis calificaciones</span>
+                </button>
+            </nav>
+
+            <button class="boton-cerrar-sesion" id="boton-cerrar-sesion" type="button">
+                <span>↪</span>
+                Cerrar sesión
+            </button>
+        </aside>
+
+        <main class="contenido-principal">
+
+            <header class="encabezado">
+                <div>
+                    <span class="etiqueta-encabezado">ESPACIO ACADÉMICO</span>
+                    <p>Bienvenido a tu área de evaluación</p>
+                </div>
+                <div class="avatar-encabezado" id="avatar-encabezado">E</div>
+            </header>
+
+            <div class="contenido-paginas">
+
+                <section class="panel-seccion" data-contenido="inicio">
+                    <div class="bienvenida">
+                        <span class="etiqueta-seccion">TU ESPACIO PERSONAL</span>
+                        <h1>¡Bienvenido, <span id="nombre-bienvenida">estudiante</span>!</h1>
+                        <p>
+                            Desde aquí puedes orientarte en tu panel y acceder a tus evaluaciones y resultados.
+                        </p>
+                    </div>
+
+                    <h2 class="titulo-tarjetas">Funciones del menú principal</h2>
+
+                    <div class="tarjetas-resumen">
+                        <article class="tarjeta-resumen">
+                            <div class="tarjeta-icono icono-examen">⌂</div>
+                            <div>
+                                <span>Inicio</span>
+                                <p>Te mantiene en esta vista principal con la guía de navegación y el resumen general de tu área de evaluación.</p>
+                            </div>
+                        </article>
+
+                        <article class="tarjeta-resumen">
+                            <div class="tarjeta-icono icono-examen">▤</div>
+                            <div>
+                                <span>Mis exámenes</span>
+                                <p>Te lleva a la sección de evaluaciones para consultar los exámenes disponibles y abrir los que tengas asignados.</p>
+                            </div>
+                        </article>
+
+                        <article class="tarjeta-resumen">
+                            <div class="tarjeta-icono icono-calificacion">▥</div>
+                            <div>
+                                <span>Mis calificaciones</span>
+                                <p>Te lleva a tus resultados académicos para ver tus puntuaciones por intento, filtrar por campo o examen y revisar tu historial.</p>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="mensaje-informativo">
+                        <div class="mensaje-icono">✦</div>
+                        <div>
+                            <strong>¿Cómo moverte por el panel?</strong>
+                            <p>
+                                Usa los botones del menú lateral izquierdo para alternar entre Inicio, Mis exámenes y Mis calificaciones en cualquier momento.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel-seccion" data-contenido="examenes" hidden>
+                    <span class="etiqueta-seccion">EVALUACIONES</span>
+                    <h1>Mis exámenes</h1>
+                    <div id="lista-examenes">
+                        <p id="estado-examenes">Cargando tus exámenes...</p>
+                    </div>
+                </section>
+
+                <section class="panel-seccion" data-contenido="calificaciones" hidden>
+                    <span class="etiqueta-seccion">RESULTADOS</span>
+                    <h1>Mis calificaciones</h1>
+
+                    <div id="filtros-calificaciones" class="filtros-calificaciones" hidden>
+                        <div class="filtro-campo">
+                            <label for="filtro-campo-estudio">Campo de estudio</label>
+                            <select id="filtro-campo-estudio" class="selector-filtro">
+                                <option value="">Todos los campos</option>
+                            </select>
+                        </div>
+
+                        <div class="filtro-campo">
+                            <label for="filtro-nombre-examen">Nombre del examen</label>
+                            <select id="filtro-nombre-examen" class="selector-filtro">
+                                <option value="">Todos los exámenes</option>
+                            </select>
+                        </div>
+
+                        <button id="boton-limpiar-filtros-calif" class="boton-limpiar-filtros" type="button">
+                            Limpiar filtros
+                        </button>
+                    </div>
+
+                    <div id="contenedor-calificaciones">
+                        <p id="estado-calificaciones" class="texto-provisional">
+                            Cargando tus calificaciones...
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+
+            <footer class="pie-pagina">
+                EVALUACIONES ACADÉMICAS · Área del estudiante
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script type="module" src="../../recursos/js/panel-estudiante.js"></script>
+</body>
+</html>
