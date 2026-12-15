@@ -274,6 +274,72 @@ router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/preguntas", verif
         });
     }
 });
+router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/bateria-preguntas/resumen", verificarDocente, async (req, res) => {
+    const { campoEstudioId, examenId } = req.params;
+
+    try {
+        const campoRef = db.collection("campos_estudio").doc(campoEstudioId);
+        const campoSnapshot = await campoRef.get();
+
+        if (!campoSnapshot.exists) {
+            return res.status(404).json({
+                error: "El campo de estudio seleccionado no existe."
+            });
+        }
+
+        const examenRef = campoRef.collection("examenes").doc(examenId);
+        const examenSnapshot = await examenRef.get();
+
+        if (!examenSnapshot.exists) {
+            return res.status(404).json({
+                error: "El examen seleccionado no existe en este campo de estudio."
+            });
+        }
+
+        const snapshot = await examenRef.collection("preguntas")
+            .where("estado", "==", "activa")
+            .get();
+
+        const distribucionPorTipo = {
+            "seleccion-unica": 0,
+            "seleccion-simple-inversa": 0,
+            "seleccion-multiple": 0,
+            "verdadero-falso": 0,
+            "respuesta-corta": 0,
+            "desarrollo": 0,
+            "completacion-opciones": 0,
+            "completacion-escritura": 0
+        };
+
+        let tiposNoReconocidos = 0;
+
+        snapshot.docs.forEach((documento) => {
+            const datos = documento.data();
+            const tipo = String(datos.tipo || "")
+                .trim()
+                .toLowerCase()
+                .replace(/_/g, "-");
+
+            if (Object.prototype.hasOwnProperty.call(distribucionPorTipo, tipo)) {
+                distribucionPorTipo[tipo]++;
+            } else {
+                tiposNoReconocidos++;
+            }
+        });
+
+        return res.status(200).json({
+            totalPreguntas: snapshot.size,
+            distribucionPorTipo,
+            tiposNoReconocidos
+        });
+    } catch (error) {
+        console.error("Error al consultar el resumen de la bateria de preguntas:", error.message);
+
+        return res.status(500).json({
+            error: "No se pudo consultar el resumen de la bateria de preguntas."
+        });
+    }
+});
 router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion", verificarDocente, async (req, res) => {
     const { campoEstudioId, examenId } = req.params;
 
