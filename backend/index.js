@@ -33,7 +33,7 @@ app.use((req, res, next) => {
     if (origenesPermitidos.includes(origen)) {
         res.setHeader("Access-Control-Allow-Origin", origen);
         res.setHeader("Vary", "Origin");
-        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     }
 
