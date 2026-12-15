@@ -7,6 +7,7 @@ const docenteExamenesRouter = require("./rutas/docente-examenes");
 const candidatosRouter = require("./rutas/candidatos");
 const docenteCandidatosRouter = require("./rutas/docente-candidatos");
 const docenteEstudiantesRouter = require("./rutas/docente-estudiantes");
+const docenteEstudiantesMasivoRouter = require("./rutas/docente-estudiantes-masivo");
 const docenteGruposRouter = require("./rutas/docente-grupos");
 const docenteAsignacionesExamenesRouter = require("./rutas/docente-asignaciones-examenes");
 const docenteCalificacionesRouter = require("./rutas/docente-calificaciones");
@@ -54,6 +55,7 @@ app.use("/api/estudiante/examenes", estudianteExamenesRouter);
 app.use("/api/estudiante/calificaciones", estudianteCalificacionesRouter);
 app.use("/api/estudiante/ciclos", estudianteCiclosExamenesRouter);
 app.use("/api/docente/estudiantes", docenteEstudiantesRouter);
+app.use("/api/docente/estudiantes", docenteEstudiantesMasivoRouter);
 
 app.get("/api/estado", (req, res) => {
     res.json({
