@@ -183,11 +183,7 @@ async function registrarEstudiante(datos, fila) {
                 }
 
                 transaccion.create(referenciaUsuario, perfilEstudiante);
-                transaccion.update(referenciaCandidato, {
-                    estado: "registrado",
-                    usuarioUid: usuario.uid,
-                    fechaConversion: FieldValue.serverTimestamp()
-                });
+                transaccion.delete(referenciaCandidato);
             });
         } else {
             await referenciaUsuario.create(perfilEstudiante);
