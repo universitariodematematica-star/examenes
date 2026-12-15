@@ -60,7 +60,7 @@ app.use("/api/docente/estudiantes", docenteEstudiantesMasivoRouter);
 app.get("/api/estado", (req, res) => {
     res.json({
         estado: "activo",
-        servicio: "Constructor de ExÃ¡menes API"
+        servicio: "Constructor de Exámenes API"
     });
 });
 
