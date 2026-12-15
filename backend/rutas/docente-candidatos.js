@@ -16,6 +16,7 @@ router.get("/pendientes", verificarDocente, async (req, res) => {
             const datos = documento.data();
 
             return {
+                id: documento.id,
                 nombres: datos.nombres || "",
                 apellidos: datos.apellidos || "",
                 cedula: datos.cedula || "",
