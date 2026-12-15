@@ -89,7 +89,9 @@ async function construirResultadosCalificaciones(
                 if (![
                     "entregado",
                     "vencido",
-                    "perdido_conexion"
+                    "perdido_conexion",
+                    "abandonado",
+                    "salida_pantalla"
                 ].includes(intento.estado)) {
                     continue;
                 }
