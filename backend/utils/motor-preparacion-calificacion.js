@@ -124,6 +124,30 @@ async function prepararCalificacionIntentoEnTransaccion(
     }
 }
 
+function prepararCalificacionIntentoPerdido(preparado) {
+    const documento = preparado.documentoCalificacion;
+
+    return {
+        ...documento,
+        resumen: {
+            ...documento.resumen,
+            puntuacionAutomaticaObtenida: 0,
+            puntuacionManualPendiente: 0,
+            puntuacionManualObtenida: 0,
+            puntuacionObtenidaProvisional: 0,
+            puntuacionPendiente: 0,
+            requiereCorreccionManual: false,
+            estadoCorreccion: "completada"
+        },
+        preguntas: documento.preguntas.map(pregunta => ({
+            ...pregunta,
+            correcta: null,
+            estadoCorreccion: "no_aplica",
+            puntuacionObtenida: 0
+        }))
+    };
+}
 module.exports = {
-    prepararCalificacionIntentoEnTransaccion
+    prepararCalificacionIntentoEnTransaccion,
+    prepararCalificacionIntentoPerdido
 };

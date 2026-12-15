@@ -910,8 +910,14 @@ function inicializarEventos() {
         }
         const deseaSalir = await mostrarModalConfirmacionSalida();
         if (!deseaSalir) return;
-        await registrarPerdidaIntento("Intento perdido: regresaste al panel del estudiante.");
-        window.location.href = urlPanel;
+        const cierreRegistrado = await registrarPerdidaIntento(
+            "abandonado",
+            "Regresaste voluntariamente al panel del estudiante."
+        );
+
+        if (cierreRegistrado) {
+            window.location.href = urlPanel;
+        }
     });
 
     elementos.finalizar.addEventListener("click", async () => {
@@ -1035,8 +1041,15 @@ function bloquearInterfazExamen(mensaje) {
     }
 }
 
-async function registrarPerdidaIntento(motivoTexto = "Intento perdido por salir del examen o cambiar de ventana.") {
-    if (intentoVencido || intentoEntregadoNormalmente) return;
+async function registrarPerdidaIntento(estado, motivoTexto) {
+    if (intentoVencido || intentoEntregadoNormalmente) return false;
+
+    const estadosPermitidos = ["abandonado", "salida_pantalla"];
+
+    if (!estadosPermitidos.includes(estado)) {
+        console.error("Estado de cierre voluntario no válido.");
+        return false;
+    }
 
     bloquearInterfazExamen(motivoTexto);
 
@@ -1045,10 +1058,10 @@ async function registrarPerdidaIntento(motivoTexto = "Intento perdido por salir 
         const intentoId = window.intentoExamenActual?.intentoId;
 
         if (!cicloId || !intentoId || !tokenEstudianteActual) {
-            return;
+            throw new Error("Faltan datos de la sesión o del intento para registrar el cierre.");
         }
 
-        await fetch(
+        const respuesta = await fetch(
             `${API_CICLOS}/${encodeURIComponent(cicloId)}/perder-intento`,
             {
                 method: "POST",
@@ -1057,14 +1070,33 @@ async function registrarPerdidaIntento(motivoTexto = "Intento perdido por salir 
                     Authorization: `Bearer ${tokenEstudianteActual}`,
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ intentoId })
+                body: JSON.stringify({ intentoId, estado })
             }
         );
+
+        const resultado = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.error || "El servidor no pudo registrar el cierre del intento."
+            );
+        }
+
+        if (resultado.estado !== estado) {
+            throw new Error(
+                `El servidor no confirmó el cierre solicitado. Estado recibido: ${resultado.estado || "desconocido"}.`
+            );
+        }
+
+        console.log("Cierre voluntario registrado:", resultado);
+        return true;
+
     } catch (error) {
-        console.error("Error al registrar la p�rdida del intento:", error);
+        console.error("Error al registrar el cierre voluntario del intento:", error);
+        alert(error.message);
+        return false;
     }
 }
-
 let confirmacionSalidaAbierta = false;
 let ignorarProximoPopstate = false;
 
@@ -1227,6 +1259,11 @@ function activarVigilanciaSalidaExamen() {
         }
     });
 
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "hidden" || intentoVencido || intentoEntregadoNormalmente) return;
+        void registrarPerdidaIntento("salida_pantalla", "Cambiaste de pestaña o la página del examen dejó de estar visible. El intento se cerró.");
+    });
+
     try {
         history.pushState({ guardiaExamenActiva: true }, "", window.location.href);
     } catch (_) {
@@ -1250,7 +1287,7 @@ function activarVigilanciaSalidaExamen() {
         const deseaSalir = await mostrarModalConfirmacionSalida();
         if (!deseaSalir) return;
 
-        await registrarPerdidaIntento("Intento perdido: saliste de la p�gina del examen.");
+        await registrarPerdidaIntento("salida_pantalla", "Saliste voluntariamente de la página del examen.");
         window.location.href = enlace.href;
     }, true);
 
@@ -1270,7 +1307,7 @@ function activarVigilanciaSalidaExamen() {
         const deseaSalir = await mostrarModalConfirmacionSalida();
         if (!deseaSalir) return;
 
-        await registrarPerdidaIntento("Intento perdido: retrocediste desde la p�gina del examen.");
+        await registrarPerdidaIntento("salida_pantalla", "Retrocediste voluntariamente desde la página del examen.");
         ignorarProximoPopstate = true;
         history.go(-2);
     });
@@ -1281,17 +1318,7 @@ function activarVigilanciaSalidaExamen() {
         evento.returnValue = "";
     });
 
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden" && !intentoVencido && !intentoEntregadoNormalmente) {
-            void registrarPerdidaIntento("Intento perdido: saliste de la pesta�a o ventana del examen.");
-        }
-    });
 
-    window.addEventListener("pagehide", () => {
-        if (!intentoVencido && !intentoEntregadoNormalmente) {
-            void registrarPerdidaIntento("Intento perdido: abandonaste la p�gina del examen.");
-        }
-    });
 }
 
 async function registrarVencimiento() {
@@ -1543,7 +1570,60 @@ async function cargarExamen(usuario, token) {
     if (!preguntas.length) {
         throw new Error("El examen no contiene preguntas disponibles.");
     }
-    if (resultadoInicioIntento.recuperado) { bloquearInterfazExamen("Este intento ya hab�a iniciado y se perdi� al salir del examen."); throw new Error("Este intento ya hab�a iniciado y se perdi� al salir del examen."); }
+    if (resultadoInicioIntento.recuperado === true) {
+        const urlRespuestasRecuperadas =
+            `${API_CICLOS}/${encodeURIComponent(resultadoCiclo.cicloId)}/intentos/${encodeURIComponent(resultadoInicioIntento.intentoId)}/respuestas`;
+
+        const respuestaRecuperacion = await fetch(urlRespuestasRecuperadas, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const resultadoRecuperacion = await respuestaRecuperacion.json().catch(() => ({}));
+
+        if (!respuestaRecuperacion.ok) {
+            throw new Error(
+                resultadoRecuperacion.error ||
+                `No se pudieron recuperar las respuestas (HTTP ${respuestaRecuperacion.status}).`
+            );
+        }
+
+        if (
+            resultadoRecuperacion.estado !== "correcto" ||
+            resultadoRecuperacion.cicloId !== resultadoCiclo.cicloId ||
+            resultadoRecuperacion.intentoId !== resultadoInicioIntento.intentoId ||
+            !Array.isArray(resultadoRecuperacion.respuestas)
+        ) {
+            throw new Error("La información recuperada del intento no tiene un formato válido.");
+        }
+
+        const idsPreguntas = new Set(preguntas.map(pregunta => pregunta.id));
+        const idsRecuperados = new Set();
+
+        for (const item of resultadoRecuperacion.respuestas) {
+            if (
+                !item ||
+                typeof item.preguntaId !== "string" ||
+                !idsPreguntas.has(item.preguntaId) ||
+                idsRecuperados.has(item.preguntaId) ||
+                !Object.prototype.hasOwnProperty.call(item, "respuesta") ||
+                !Number.isSafeInteger(item.revisionCliente) ||
+                item.revisionCliente < 1
+            ) {
+                throw new Error("Se encontró una respuesta recuperada inválida. No se puede continuar el examen de forma segura.");
+            }
+
+            idsRecuperados.add(item.preguntaId);
+            respuestas.set(item.preguntaId, item.respuesta);
+            revisionesRespuestas.set(item.preguntaId, item.revisionCliente);
+        }
+
+        console.log(
+            "Respuestas del intento recuperadas:",
+            resultadoRecuperacion.totalRespuestas
+        );
+    }
 
     inicializarEventos();
     renderizarPregunta();

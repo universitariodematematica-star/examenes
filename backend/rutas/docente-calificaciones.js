@@ -1,9 +1,10 @@
 "use strict";
 
 const express = require("express");
-const { getFirestore } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { app } = require("../firebase-admin");
 const verificarDocente = require("../middleware/verificar-docente");
+const { prepararCalificacionIntentoEnTransaccion, prepararCalificacionIntentoPerdido } = require("../utils/motor-preparacion-calificacion");
 
 const router = express.Router();
 const db = getFirestore(app);
@@ -746,4 +747,191 @@ router.post("/correccion-manual", verificarDocente, async (req, res) => {
     }
 });
 
+router.post(
+    "/intentos/:cicloId/:intentoId/perdido-conexion",
+    verificarDocente,
+    async (req, res) => {
+        const cicloId = texto(req.params.cicloId).trim();
+        const intentoId = texto(req.params.intentoId).trim();
+
+        if (
+            !/^[A-Za-z0-9_-]{1,150}$/.test(cicloId) ||
+            !/^[A-Za-z0-9_-]{1,150}$/.test(intentoId)
+        ) {
+            return res.status(400).json({
+                error: "El ID del ciclo o del intento no tiene un formato válido."
+            });
+        }
+
+        try {
+            const referenciaCiclo = db
+                .collection("ciclos_examen_estudiantes")
+                .doc(cicloId);
+
+            const referenciaIntento = referenciaCiclo
+                .collection("intentos")
+                .doc(intentoId);
+
+            const referenciaCalificacion = referenciaIntento
+                .collection("calificacion")
+                .doc("resultado");
+
+            const resultado = await db.runTransaction(async transaccion => {
+                const [
+                    cicloSnapshot,
+                    intentoSnapshot,
+                    calificacionSnapshot
+                ] = await Promise.all([
+                    transaccion.get(referenciaCiclo),
+                    transaccion.get(referenciaIntento),
+                    transaccion.get(referenciaCalificacion)
+                ]);
+
+                if (!cicloSnapshot.exists || !intentoSnapshot.exists) {
+                    return {
+                        statusCode: 404,
+                        error: "No se encontró el intento solicitado o no tienes autorización."
+                    };
+                }
+
+                const ciclo = cicloSnapshot.data();
+                const intento = intentoSnapshot.data();
+
+                if (ciclo.estado === "revocado") {
+                    return {
+                        statusCode: 404,
+                        error: "El ciclo no está disponible."
+                    };
+                }
+
+                const fuentesSnapshot = await transaccion.get(
+                    referenciaCiclo.collection("fuentes_cobertura")
+                );
+
+                if (fuentesSnapshot.empty) {
+                    return {
+                        statusCode: 404,
+                        error: "No tienes autorización para cerrar este intento."
+                    };
+                }
+
+                const referenciasAsignaciones = fuentesSnapshot.docs.map(fuente =>
+                    db.collection("asignaciones_examenes").doc(fuente.id)
+                );
+
+                const asignacionesSnapshot = await Promise.all(
+                    referenciasAsignaciones.map(referencia =>
+                        transaccion.get(referencia)
+                    )
+                );
+
+                const autorizado = asignacionesSnapshot.some(documento =>
+                    documento.exists &&
+                    documento.data().asignadoPor === req.usuario.uid
+                );
+
+                if (!autorizado) {
+                    return {
+                        statusCode: 404,
+                        error: "No tienes autorización para cerrar este intento."
+                    };
+                }
+
+                if (
+                    intento.estado === "perdido_conexion" &&
+                    calificacionSnapshot.exists
+                ) {
+                    return {
+                        statusCode: 200,
+                        estado: "perdido_conexion",
+                        cicloId,
+                        intentoId,
+                        yaRegistrado: true
+                    };
+                }
+
+                if (intento.estado !== "en_curso") {
+                    return {
+                        statusCode: 409,
+                        error: "Solo se puede cerrar un intento que esté en curso."
+                    };
+                }
+
+                if (ciclo.intentoEnCursoId !== intentoId) {
+                    return {
+                        statusCode: 409,
+                        error: "El intento no coincide con el intento activo del ciclo."
+                    };
+                }
+
+                if (calificacionSnapshot.exists) {
+                    return {
+                        statusCode: 409,
+                        error: "El intento ya tiene una calificación registrada."
+                    };
+                }
+
+                const preparado = await prepararCalificacionIntentoEnTransaccion(
+                    transaccion,
+                    referenciaCiclo,
+                    referenciaIntento,
+                    ciclo
+                );
+
+                if (!preparado.correcto) {
+                    return {
+                        statusCode: 409,
+                        error: preparado.error ||
+                            "No se pudo preparar la calificación del intento."
+                    };
+                }
+
+                const documentoCalificacion =
+                    prepararCalificacionIntentoPerdido(preparado);
+
+                const ahora = FieldValue.serverTimestamp();
+
+                transaccion.create(
+                    preparado.referenciaCalificacion,
+                    documentoCalificacion
+                );
+
+                transaccion.update(referenciaIntento, {
+                    estado: "perdido_conexion",
+                    motivoCierre: "fallo_comunicacion_entrega",
+                    fechaHoraCierre: ahora,
+                    fechaUltimaActualizacion: ahora
+                });
+
+                transaccion.update(referenciaCiclo, {
+                    intentoEnCursoId: null,
+                    fechaUltimaActualizacion: ahora
+                });
+
+                return {
+                    statusCode: 200,
+                    estado: "perdido_conexion",
+                    cicloId,
+                    intentoId,
+                    yaRegistrado: false
+                };
+            });
+
+            if (resultado.error) {
+                return res.status(resultado.statusCode).json({
+                    error: resultado.error
+                });
+            }
+
+            return res.status(resultado.statusCode).json(resultado);
+
+        } catch (error) {
+            console.error("Error al cerrar intento por pérdida de conexión:", error);
+
+            return res.status(500).json({
+                error: "No se pudo cerrar el intento por pérdida de conexión."
+            });
+        }
+    }
+);
 module.exports = router;

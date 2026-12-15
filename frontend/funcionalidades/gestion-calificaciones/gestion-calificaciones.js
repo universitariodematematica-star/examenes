@@ -369,6 +369,23 @@ async function buscarIntento() {
             "</strong></div>"
         ).join("");
 
+        if (datos.estado === "en_curso") {
+            const botonCerrar = document.createElement("button");
+            botonCerrar.type = "button";
+            botonCerrar.className = "boton boton--principal";
+            botonCerrar.textContent = "Cerrar como perdido por desconexión";
+
+            botonCerrar.addEventListener("click", () => {
+                cerrarIntentoPerdidoConexion(
+                    datos.cicloId || cicloId,
+                    datos.intentoId || intentoId,
+                    botonCerrar
+                );
+            });
+
+            resultadoBusquedaIntento.appendChild(botonCerrar);
+        }
+
         resultadoBusquedaIntento.hidden = false;
         mensajeBusquedaIntento.textContent = "Intento localizado correctamente.";
         mensajeBusquedaIntento.className = "mensaje mensaje--exito";
@@ -382,6 +399,39 @@ async function buscarIntento() {
     }
 }
 
+async function cerrarIntentoPerdidoConexion(cicloId, intentoId, boton) {
+    const confirmar = window.confirm(
+        "¿Confirmas cerrar este intento como perdido por desconexión? " +
+        "Se registrará una calificación de cero."
+    );
+
+    if (!confirmar) return;
+
+    boton.disabled = true;
+    mensajeBusquedaIntento.textContent = "Registrando el cierre del intento...";
+    mensajeBusquedaIntento.className = "mensaje";
+
+    try {
+        const url = API_CALIFICACIONES +
+            "/intentos/" + encodeURIComponent(cicloId) +
+            "/" + encodeURIComponent(intentoId) +
+            "/perdido-conexion";
+
+        await solicitar(url, { method: "POST" });
+
+        mensajeBusquedaIntento.textContent =
+            "Intento cerrado correctamente. Actualizando información...";
+        mensajeBusquedaIntento.className = "mensaje mensaje--exito";
+
+        await buscarIntento();
+
+    } catch (error) {
+        mensajeBusquedaIntento.textContent =
+            error.message || "No se pudo cerrar el intento.";
+        mensajeBusquedaIntento.className = "mensaje mensaje--error";
+        boton.disabled = false;
+    }
+}
 function abrirDetalle(cicloId, intentoId) {
     const ciclo = ciclosActuales.find(item => item.cicloId === cicloId);
     const intento = ciclo?.intentos.find(item => item.id === intentoId);
