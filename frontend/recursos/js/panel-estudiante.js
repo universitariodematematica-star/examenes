@@ -463,7 +463,9 @@ function renderizarTablaCalificaciones() {
         const estados = {
             entregado: "Entregado",
             vencido: "Vencido",
-            perdido_conexion: "Perdido por conexión"
+            perdido_conexion: "Perdido por desconexión",
+            abandonado: "Abandonado",
+            salida_pantalla: "Salida de pantalla"
         };
 
         return estados[estado] || "Sin estado disponible";
