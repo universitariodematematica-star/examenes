@@ -303,7 +303,12 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
 });
 
 document.addEventListener("examen-configuracion-guardada", (evento) => {
-    const { campoEstudioId, examenId } = evento.detail || {};
+    const {
+        campoEstudioId,
+        examenId,
+        estado = "borrador",
+        cambioConfiguracion = false
+    } = evento.detail || {};
 
     if (
         campoEstudioId !== selectorCampo.value ||
@@ -312,13 +317,14 @@ document.addEventListener("examen-configuracion-guardada", (evento) => {
         return;
     }
 
-    selectorEstadoExamen.value = "borrador";
-    indicadorBorrador.hidden = false;
+    selectorEstadoExamen.value = estado;
+    indicadorBorrador.hidden = estado !== "borrador";
     limpiarErroresPublicacion();
     estadoEstadoExamen.classList.remove("estado-pendiente");
     estadoEstadoExamen.classList.add("estado-guardado");
-    estadoEstadoExamen.textContent =
-        "Configuración guardada. El examen volvió a estado borrador.";
+    estadoEstadoExamen.textContent = cambioConfiguracion
+        ? "Configuración guardada. El examen quedó en estado borrador."
+        : "Configuración guardada sin cambios en el estado del examen.";
 });
 
 cargarCamposEstudio();
