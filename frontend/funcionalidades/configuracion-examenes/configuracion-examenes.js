@@ -170,6 +170,96 @@ const estadoEstadoExamen = document.getElementById("estado-estado-examen");
 const indicadorBorrador = document.getElementById("indicador-borrador");
 const erroresPublicacion = document.getElementById("errores-publicacion-examen");
 
+let estadoServidorConfirmado = null;
+let examenEstadoCargado = null;
+const solicitudesBorrador = new Map();
+
+async function marcarExamenBorrador() {
+    const campoEstudioId = selectorCampo.value;
+    const examenId = selectorExamen.value;
+
+    if (!campoEstudioId || !examenId) return;
+
+    if (
+        !examenEstadoCargado ||
+        examenEstadoCargado.campoEstudioId !== campoEstudioId ||
+        examenEstadoCargado.examenId !== examenId
+    ) {
+        return;
+    }
+
+    if (estadoServidorConfirmado === "borrador") return;
+    if (estadoServidorConfirmado !== "publicado") return;
+
+    const clave = campoEstudioId + ":" + examenId;
+
+    if (solicitudesBorrador.has(clave)) {
+        return solicitudesBorrador.get(clave);
+    }
+
+    selectorEstadoExamen.value = "borrador";
+    indicadorBorrador.hidden = false;
+    estadoEstadoExamen.classList.remove("estado-guardado");
+    estadoEstadoExamen.classList.add("estado-pendiente");
+    estadoEstadoExamen.textContent = "Cambio detectado. Marcando el examen como borrador...";
+
+    const solicitud = (async () => {
+        try {
+            const token = await obtenerToken();
+
+            const respuesta = await fetch(
+                `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/estado`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ estado: "borrador" })
+                }
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(datos.error || "No se pudo confirmar el estado borrador.");
+            }
+
+            estadoServidorConfirmado = datos.estado || "borrador";
+
+            if (
+                selectorCampo.value === campoEstudioId &&
+                selectorExamen.value === examenId
+            ) {
+                selectorEstadoExamen.value = estadoServidorConfirmado;
+                indicadorBorrador.hidden = estadoServidorConfirmado !== "borrador";
+                estadoEstadoExamen.classList.remove("estado-pendiente");
+                estadoEstadoExamen.classList.add("estado-guardado");
+                estadoEstadoExamen.textContent = "El examen pasó automáticamente a borrador.";
+            }
+        } catch (error) {
+            console.error("Error al devolver automáticamente el examen a borrador:", error);
+
+            if (
+                selectorCampo.value === campoEstudioId &&
+                selectorExamen.value === examenId
+            ) {
+                selectorEstadoExamen.value = estadoServidorConfirmado;
+                indicadorBorrador.hidden = estadoServidorConfirmado !== "borrador";
+                estadoEstadoExamen.classList.remove("estado-guardado");
+                estadoEstadoExamen.classList.add("estado-pendiente");
+                estadoEstadoExamen.textContent =
+                    "No se pudo confirmar el borrador en el servidor: " + error.message;
+            }
+        } finally {
+            solicitudesBorrador.delete(clave);
+        }
+    })();
+
+    solicitudesBorrador.set(clave, solicitud);
+    return solicitud;
+}
+
 function limpiarErroresPublicacion() {
     erroresPublicacion.replaceChildren();
     erroresPublicacion.hidden = true;
@@ -191,12 +281,15 @@ const motorTiempoAleatorizacion = crearMotorTiempoAleatorizacion({
     selectorCampo,
     selectorExamen,
     obtenerToken,
-    API
+    API,
+    alDetectarCambio: marcarExamenBorrador
 });
 async function cargarDisponibilidad() {
     const campoEstudioId = selectorCampo.value;
     const examenId = selectorExamen.value;
     motorTiempoAleatorizacion.limpiar();
+    estadoServidorConfirmado = null;
+    examenEstadoCargado = null;
 
     estadoEstadoExamen.textContent = '';
     indicadorBorrador.hidden = true;
@@ -225,7 +318,9 @@ async function cargarDisponibilidad() {
             throw new Error(datos.error || "No se pudo consultar la disponibilidad.");
         }
 
-        selectorEstadoExamen.value = datos.estado || "borrador";
+        estadoServidorConfirmado = datos.estado || "borrador";
+        examenEstadoCargado = { campoEstudioId, examenId };
+        selectorEstadoExamen.value = estadoServidorConfirmado;
         indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
         limpiarErroresPublicacion();
 
@@ -284,7 +379,9 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
             throw error;
         }
 
-        selectorEstadoExamen.value = datos.estado || estado;
+        estadoServidorConfirmado = datos.estado || estado;
+        examenEstadoCargado = { campoEstudioId, examenId };
+        selectorEstadoExamen.value = estadoServidorConfirmado;
         indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
         limpiarErroresPublicacion();
         estadoEstadoExamen.classList.remove("estado-pendiente");
@@ -317,6 +414,8 @@ document.addEventListener("examen-configuracion-guardada", (evento) => {
         return;
     }
 
+    estadoServidorConfirmado = estado;
+    examenEstadoCargado = { campoEstudioId, examenId };
     selectorEstadoExamen.value = estado;
     indicadorBorrador.hidden = estado !== "borrador";
     limpiarErroresPublicacion();
@@ -374,6 +473,7 @@ const motorSeleccionPreguntas = crearMotorSeleccionPreguntas({
     selectorExamen,
     obtenerToken,
     API,
+    alDetectarCambio: marcarExamenBorrador,
     alCargarPreguntas: () => motorPuntuacion?.renderizarValoresIndividuales(),
     actualizarVisualizacionPuntuacion
 });
@@ -383,6 +483,7 @@ motorPuntuacion = crearMotorPuntuacion({
     selectorExamen,
     obtenerToken,
     API,
+    alDetectarCambio: marcarExamenBorrador,
     obtenerPreguntasDisponibles: () => motorSeleccionPreguntas.getPreguntasDisponibles(),
     mostrarInformacionPregunta: (contenedor, pregunta) =>
         motorSeleccionPreguntas.mostrarInformacionPregunta(contenedor, pregunta),
