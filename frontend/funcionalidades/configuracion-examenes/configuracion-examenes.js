@@ -167,6 +167,25 @@ selectorCampo.addEventListener("change", async () => {
 const selectorEstadoExamen = document.getElementById("selector-estado-examen");
 const botonGuardarEstadoExamen = document.getElementById("guardar-estado-examen");
 const estadoEstadoExamen = document.getElementById("estado-estado-examen");
+const indicadorBorrador = document.getElementById("indicador-borrador");
+const erroresPublicacion = document.getElementById("errores-publicacion-examen");
+
+function limpiarErroresPublicacion() {
+    erroresPublicacion.replaceChildren();
+    erroresPublicacion.hidden = true;
+}
+
+function mostrarErroresPublicacion(errores) {
+    erroresPublicacion.replaceChildren();
+
+    for (const error of errores) {
+        const elemento = document.createElement("li");
+        elemento.textContent = String(error);
+        erroresPublicacion.appendChild(elemento);
+    }
+
+    erroresPublicacion.hidden = errores.length === 0;
+}
 
 const motorTiempoAleatorizacion = crearMotorTiempoAleatorizacion({
     selectorCampo,
@@ -205,6 +224,8 @@ async function cargarDisponibilidad() {
         }
 
         selectorEstadoExamen.value = datos.estado || "borrador";
+        indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
+        limpiarErroresPublicacion();
 
         motorTiempoAleatorizacion.cargar(datos.configuracion);
 
@@ -256,22 +277,46 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         const datos = await respuesta.json();
 
         if (!respuesta.ok) {
-            throw new Error(datos.error || "No se pudo guardar el estado del examen.");
+            const error = new Error(datos.error || "No se pudo guardar el estado del examen.");
+            error.errores = Array.isArray(datos.errores) ? datos.errores : [];
+            throw error;
         }
 
         selectorEstadoExamen.value = datos.estado || estado;
+        indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
+        limpiarErroresPublicacion();
         estadoEstadoExamen.classList.remove("estado-pendiente");
         estadoEstadoExamen.classList.add("estado-guardado");
-        estadoEstadoExamen.textContent = "Estado guardado correctamente.";
+        estadoEstadoExamen.textContent = datos.mensaje || "Estado guardado correctamente.";
 
     } catch (error) {
         console.error("Error al guardar el estado del examen:", error);
         estadoEstadoExamen.classList.remove("estado-guardado");
         estadoEstadoExamen.classList.add("estado-pendiente");
         estadoEstadoExamen.textContent = "Error al guardar: " + error.message;
+        mostrarErroresPublicacion(error.errores || []);
     } finally {
         botonGuardarEstadoExamen.disabled = false;
     }
+});
+
+document.addEventListener("examen-configuracion-guardada", (evento) => {
+    const { campoEstudioId, examenId } = evento.detail || {};
+
+    if (
+        campoEstudioId !== selectorCampo.value ||
+        examenId !== selectorExamen.value
+    ) {
+        return;
+    }
+
+    selectorEstadoExamen.value = "borrador";
+    indicadorBorrador.hidden = false;
+    limpiarErroresPublicacion();
+    estadoEstadoExamen.classList.remove("estado-pendiente");
+    estadoEstadoExamen.classList.add("estado-guardado");
+    estadoEstadoExamen.textContent =
+        "Configuración guardada. El examen volvió a estado borrador.";
 });
 
 cargarCamposEstudio();
