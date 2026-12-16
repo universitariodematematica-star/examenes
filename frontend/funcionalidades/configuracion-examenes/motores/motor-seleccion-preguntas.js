@@ -502,7 +502,8 @@
                     campoEstudioId,
                     examenId,
                     estado: datos.estado,
-                    cambioConfiguracion: datos.cambioConfiguracion
+                    cambioConfiguracion: datos.cambioConfiguracion,
+                    seccion: "seleccion-preguntas"
                 }
             }));
 
@@ -522,13 +523,13 @@
         opcion.addEventListener("change", () => {
             actualizarModalidadSeleccion();
             mostrarEstado("Cambios sin guardar");
-            alDetectarCambio?.();
+            alDetectarCambio?.("seleccion-preguntas", "Selección de preguntas");
         });
     });
 
     cantidadPreguntasInput.addEventListener("input", () => {
         mostrarEstado("Cambios sin guardar");
-        alDetectarCambio?.();
+        alDetectarCambio?.("seleccion-preguntas", "Selección de preguntas");
     });
 
     [contenedorSeleccionManual, contenedorPreguntasObligatorias].forEach((contenedor) => {
@@ -536,7 +537,7 @@
             if (!evento.target?.matches?.('input[type="checkbox"]')) return;
 
             mostrarEstado("Cambios sin guardar");
-            alDetectarCambio?.();
+            alDetectarCambio?.("seleccion-preguntas", "Selección de preguntas");
         });
     });
 
