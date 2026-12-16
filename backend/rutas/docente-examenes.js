@@ -375,7 +375,6 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                 return { identificadorInvalido: true };
             }
 
-            const cantidadNuevas = preguntas.filter(item => !item.id).length;
             const datosExamen = examenSnapshot.data();
             const contenidoFinal = typeof contenidoPreguntasOriginal === "string"
                 ? contenidoPreguntasOriginal
@@ -388,10 +387,9 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                 pregunta: item.pregunta
             }));
 
-            const preguntasCambiaron =
-                cantidadNuevas > 0 ||
-                preguntasExistentes.size !== idsRecibidos.length ||
-                preguntasGuardadas.some((item, indice) => {
+            const preguntasConCambios = preguntasGuardadas
+                .map((item, indice) => ({ item, indice }))
+                .filter(({ item }) => {
                     const documento = preguntasExistentes.get(item.id);
 
                     if (!documento) {
@@ -407,6 +405,13 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                     );
                 });
 
+            const preguntasEliminadas = [...preguntasExistentes.values()]
+                .filter(documento => !idsConservados.has(documento.id));
+
+            const preguntasCambiaron =
+                preguntasConCambios.length > 0 ||
+                preguntasEliminadas.length > 0;
+
             const huboCambio =
                 (datosExamen.nombre || "") !== nombre.trim() ||
                 (datosExamen.descripcion || "") !== descripcion.trim() ||
@@ -414,17 +419,15 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                 preguntasCambiaron;
 
             if (huboCambio) {
-                if (preguntasExistentes.size + cantidadNuevas + 1 > 500) {
+                if (preguntasEliminadas.length + preguntasConCambios.length + 1 > 500) {
                     return { limiteTransaccion: true };
                 }
 
-                for (const [id, documento] of preguntasExistentes) {
-                    if (!idsConservados.has(id)) {
-                        transaction.update(documento.ref, { estado: "inactiva" });
-                    }
+                for (const documento of preguntasEliminadas) {
+                    transaction.update(documento.ref, { estado: "inactiva" });
                 }
 
-                preguntasGuardadas.forEach((item, indice) => {
+                preguntasConCambios.forEach(({ item, indice }) => {
                     const datosPregunta = {
                         numeroOriginal: item.numeroOriginal,
                         tipo: item.tipo,
