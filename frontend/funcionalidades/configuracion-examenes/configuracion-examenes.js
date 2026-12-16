@@ -173,6 +173,7 @@ const erroresPublicacion = document.getElementById("errores-publicacion-examen")
 let estadoServidorConfirmado = null;
 let examenEstadoCargado = null;
 const solicitudesBorrador = new Map();
+const cambiosPendientesBorrador = new Set();
 
 async function marcarExamenBorrador() {
     const campoEstudioId = selectorCampo.value;
@@ -180,18 +181,23 @@ async function marcarExamenBorrador() {
 
     if (!campoEstudioId || !examenId) return;
 
+    const clave = campoEstudioId + ":" + examenId;
+
+    // Si el estado todavía se está consultando, conservar el cambio del usuario.
+    // Se procesará en cuanto termine la carga y se confirme el estado del examen.
     if (
         !examenEstadoCargado ||
         examenEstadoCargado.campoEstudioId !== campoEstudioId ||
         examenEstadoCargado.examenId !== examenId
     ) {
+        cambiosPendientesBorrador.add(clave);
         return;
     }
 
+    cambiosPendientesBorrador.delete(clave);
+
     if (estadoServidorConfirmado === "borrador") return;
     if (estadoServidorConfirmado !== "publicado") return;
-
-    const clave = campoEstudioId + ":" + examenId;
 
     if (solicitudesBorrador.has(clave)) {
         return solicitudesBorrador.get(clave);
@@ -319,6 +325,14 @@ async function cargarDisponibilidad() {
             throw new Error(datos.error || "No se pudo consultar la disponibilidad.");
         }
 
+        // Ignorar respuestas tardías si el usuario ya seleccionó otro examen.
+        if (
+            selectorCampo.value !== campoEstudioId ||
+            selectorExamen.value !== examenId
+        ) {
+            return;
+        }
+
         estadoServidorConfirmado = datos.estado || "borrador";
         examenEstadoCargado = { campoEstudioId, examenId };
         selectorEstadoExamen.value = estadoServidorConfirmado;
@@ -326,6 +340,15 @@ async function cargarDisponibilidad() {
         limpiarErroresPublicacion();
 
         motorTiempoAleatorizacion.cargar(datos.configuracion);
+
+        // Si hubo una edición mientras se consultaba el estado, procesarla ahora.
+        const clave = campoEstudioId + ":" + examenId;
+        if (cambiosPendientesBorrador.has(clave)) {
+            cambiosPendientesBorrador.delete(clave);
+            if (estadoServidorConfirmado === "publicado") {
+                void marcarExamenBorrador();
+            }
+        }
 
     } catch (error) {
         console.error("Error al consultar la disponibilidad:", error);
