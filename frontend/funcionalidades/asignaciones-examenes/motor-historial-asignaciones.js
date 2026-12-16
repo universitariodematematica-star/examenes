@@ -167,15 +167,6 @@ export function crearMotorHistorialAsignaciones(dependencias) {
     }
 
     function registrarEventos() {
-        elementos.toggleHistorial.addEventListener("click", () => {
-            const oculto = elementos.contenidoHistorial.hidden;
-            elementos.contenidoHistorial.hidden = !oculto;
-            elementos.toggleHistorial.textContent = oculto
-                ? "Ocultar historial"
-                : "Mostrar historial";
-            elementos.toggleHistorial.setAttribute("aria-expanded", String(oculto));
-        });
-
         elementos.filtroCampo.addEventListener("change", async () => {
             await motorCargaExamenes.cargarExamenesFiltro();
             await cargarHistorial(false);
