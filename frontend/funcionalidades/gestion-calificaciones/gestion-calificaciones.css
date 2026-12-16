@@ -339,14 +339,22 @@ html {
     display: block;
 }
 
+.resumen[open] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
 .resumen[open] > summary {
-    margin-bottom: 18px;
+    grid-column: 1 / -1;
+    margin-bottom: 0;
     color: #202d40;
     font-weight: 750;
 }
 
 .resumen[open] .resumen__item {
-    margin-bottom: 18px;
+    margin: 0;
 }
 
 .boton-volver-arriba {
