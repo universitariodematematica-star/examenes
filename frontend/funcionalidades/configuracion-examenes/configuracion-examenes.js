@@ -174,8 +174,20 @@ let estadoServidorConfirmado = null;
 let examenEstadoCargado = null;
 const solicitudesBorrador = new Map();
 const cambiosPendientesBorrador = new Set();
+const cambiosPendientesConfiguracion = new Map();
 
-async function marcarExamenBorrador() {
+function obtenerClaveExamenActual() {
+    return selectorCampo.value && selectorExamen.value
+        ? selectorCampo.value + ":" + selectorExamen.value
+        : null;
+}
+
+function obtenerCambiosPendientesActuales() {
+    const clave = obtenerClaveExamenActual();
+    return clave ? Array.from(cambiosPendientesConfiguracion.get(clave)?.values() || []) : [];
+}
+
+async function marcarExamenBorrador(seccion, etiqueta) {
     const campoEstudioId = selectorCampo.value;
     const examenId = selectorExamen.value;
 
@@ -184,6 +196,9 @@ async function marcarExamenBorrador() {
     }
 
     const clave = campoEstudioId + ":" + examenId;
+    const pendientes = cambiosPendientesConfiguracion.get(clave) || new Map();
+    pendientes.set(seccion, etiqueta);
+    cambiosPendientesConfiguracion.set(clave, pendientes);
 
     // Si el estado todavía se está consultando, conservar el cambio del usuario.
     // Se procesará en cuanto termine la carga y se confirme el estado del examen.
@@ -381,6 +396,16 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         return;
     }
 
+    const cambiosPendientes = obtenerCambiosPendientesActuales();
+    if (estado === "publicado" && cambiosPendientes.length > 0) {
+        estadoEstadoExamen.classList.remove("estado-guardado");
+        estadoEstadoExamen.classList.add("estado-pendiente");
+        estadoEstadoExamen.textContent =
+            "No se puede publicar el examen porque hay parámetros sin guardar.";
+        mostrarErroresPublicacion(cambiosPendientes);
+        return;
+    }
+
     botonGuardarEstadoExamen.disabled = true;
     estadoEstadoExamen.classList.remove("estado-guardado", "estado-pendiente");
     estadoEstadoExamen.textContent = "Guardando...";
@@ -396,7 +421,10 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
                     "Authorization": `Bearer ${token}`,
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ estado })
+                body: JSON.stringify({
+                    estado,
+                    cambiosPendientes
+                })
             }
         );
 
@@ -405,6 +433,9 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         if (!respuesta.ok) {
             const error = new Error(datos.error || "No se pudo guardar el estado del examen.");
             error.errores = Array.isArray(datos.errores) ? datos.errores : [];
+            error.cambiosPendientes = Array.isArray(datos.cambiosPendientes)
+                ? datos.cambiosPendientes
+                : [];
             throw error;
         }
 
@@ -422,7 +453,11 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         estadoEstadoExamen.classList.remove("estado-guardado");
         estadoEstadoExamen.classList.add("estado-pendiente");
         estadoEstadoExamen.textContent = "Error al guardar: " + error.message;
-        mostrarErroresPublicacion(error.errores || []);
+        mostrarErroresPublicacion(
+            error.cambiosPendientes?.length
+                ? error.cambiosPendientes
+                : error.errores || []
+        );
     } finally {
         botonGuardarEstadoExamen.disabled = false;
     }
@@ -433,7 +468,8 @@ document.addEventListener("examen-configuracion-guardada", (evento) => {
         campoEstudioId,
         examenId,
         estado = "borrador",
-        cambioConfiguracion = false
+        cambioConfiguracion = false,
+        seccion
     } = evento.detail || {};
 
     if (
@@ -441,6 +477,15 @@ document.addEventListener("examen-configuracion-guardada", (evento) => {
         examenId !== selectorExamen.value
     ) {
         return;
+    }
+
+    const clave = campoEstudioId + ":" + examenId;
+    if (seccion) {
+        const pendientes = cambiosPendientesConfiguracion.get(clave);
+        pendientes?.delete(seccion);
+        if (pendientes?.size === 0) {
+            cambiosPendientesConfiguracion.delete(clave);
+        }
     }
 
     estadoServidorConfirmado = estado;
