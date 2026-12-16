@@ -2,7 +2,8 @@
     selectorCampo,
     selectorExamen,
     obtenerToken,
-    API
+    API,
+    alDetectarCambio
 }) {
     const formulario = document.getElementById("formulario-configuracion");
     const duracionMinutosInput = document.getElementById("duracion-minutos");
@@ -52,6 +53,7 @@
 
     duracionMinutosInput.addEventListener("input", () => {
         mostrarEstadoDisponibilidad("Cambios sin guardar");
+        alDetectarCambio?.();
     });
 
     [
@@ -60,6 +62,7 @@
     ].forEach((elemento) => {
         elemento.addEventListener("change", () => {
             mostrarEstadoAleatorizacion("Cambios sin guardar");
+            alDetectarCambio?.();
         });
     });
 
