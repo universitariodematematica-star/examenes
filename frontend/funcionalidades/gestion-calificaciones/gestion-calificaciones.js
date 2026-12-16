@@ -207,8 +207,10 @@ function limpiarResultados() {
     cuerpoDetalle.innerHTML = "";
     resumenIntento.innerHTML = "";
     detalleIntento.hidden = true;
+    detalleIntento.open = false;
     contenedorTabla.hidden = true;
     resumenResultados.hidden = true;
+    resumenResultados.open = false;
     estadoResultados.hidden = false;
     estadoResultados.innerHTML = "<p>Selecciona un campo de estudio y un examen para consultar los resultados.</p>";
 }
@@ -241,6 +243,7 @@ function renderizarResultados() {
         estadoResultados,
         cuerpoResultados
     });
+    resumenResultados.open = !resumenResultados.hidden;
 }
 async function consultarCalificaciones() {
     const campoId = campoSelect.value;
@@ -461,6 +464,7 @@ function abrirDetalle(cicloId, intentoId) {
         })
     ).join("") : "<tr><td colspan=\"4\">Este intento todavía no tiene un resultado de calificación disponible.</td></tr>";
     detalleIntento.hidden = false;
+    detalleIntento.open = true;
     detalleIntento.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
