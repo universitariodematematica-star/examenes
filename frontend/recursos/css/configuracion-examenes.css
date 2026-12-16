@@ -373,3 +373,98 @@ body {
     background-color: #FFFFFF;
     color: #34423F;
 }
+
+
+/* SECCIONES COLAPSABLES DE CONFIGURACION */
+
+details.bloque-configuracion {
+    padding: 26px;
+}
+
+.bloque-configuracion > .titulo-configuracion {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.bloque-configuracion > .titulo-configuracion::-webkit-details-marker {
+    display: none;
+}
+
+.bloque-configuracion > .titulo-configuracion h3 {
+    margin: 0;
+}
+
+.bloque-configuracion[open] > .titulo-configuracion {
+    margin-bottom: 22px;
+}
+
+.bloque-configuracion > .titulo-configuracion::after {
+    content: "+";
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    border-radius: 50%;
+    background: #5c1d53;
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: bold;
+    line-height: 1;
+    box-shadow: 0 2px 7px rgba(92, 29, 83, 0.22);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.bloque-configuracion[open] > .titulo-configuracion::after {
+    content: "−";
+}
+
+.bloque-configuracion > .titulo-configuracion:focus-visible {
+    border-radius: 8px;
+    outline: 3px solid rgba(0, 174, 157, 0.3);
+    outline-offset: 5px;
+}
+
+.boton-volver-arriba {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: linear-gradient(110deg, #00AE9D 0%, #087F70 100%);
+    box-shadow: 0 5px 18px rgba(0, 80, 70, 0.22);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.boton-volver-arriba:hover {
+    background: linear-gradient(110deg, #087F70 0%, #006B60 100%);
+    transform: translateY(-2px);
+}
+
+.boton-volver-arriba span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+@media (max-width: 650px) {
+    .boton-volver-arriba {
+        right: 14px;
+        bottom: 14px;
+        padding: 11px 15px;
+    }
+}
