@@ -997,10 +997,19 @@ botonGuardarExamen.addEventListener("click", async () => {
         }
 
         examenGuardadoActual = true;
-        if (modoEdicionExamen) { campoEstudioIdOrigenEdicion = campoEstudioId; }
-        if (modoEdicionExamen) { campoEstudioIdOrigenEdicion = campoEstudioId; }
-
         if (modoEdicionExamen) {
+            campoEstudioIdOrigenEdicion = campoEstudioId;
+
+            if (Array.isArray(datos?.preguntas)) {
+                resultadoConsolidadoActual.preguntasAceptadas = datos.preguntas;
+                preguntasOriginalesPorNumero = new Map(
+                    datos.preguntas.map(pregunta => [
+                        Number(pregunta.numeroOriginal),
+                        pregunta
+                    ])
+                );
+            }
+
             estadoGuardadoExamen.textContent =
                 `Examen actualizado correctamente. Preguntas: ${datos?.totalPreguntas ?? resultadoConsolidadoActual.totalAceptadas}. Identificador: ${examenIdEdicionActual}`;
         } else {
