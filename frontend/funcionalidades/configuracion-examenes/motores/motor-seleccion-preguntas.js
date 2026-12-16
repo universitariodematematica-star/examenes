@@ -496,6 +496,9 @@
             }
 
             mostrarEstado("Guardado", true);
+            document.dispatchEvent(new CustomEvent("examen-configuracion-guardada", {
+                detail: { campoEstudioId, examenId }
+            }));
 
         } catch (error) {
             console.error("Error al guardar la selección de preguntas:", error);
