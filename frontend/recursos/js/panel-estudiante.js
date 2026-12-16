@@ -613,10 +613,20 @@ function renderizarTablaCalificaciones() {
 
             const notaIntento = document.createElement("span");
             notaIntento.className = "celda-fraccion-calificacion";
-            notaIntento.textContent = formatearFraccionCalificacion(intento);
+            notaIntento.textContent = intento.tieneCorreccionPendiente
+                ? "Preguntas de corrección manual pendientes por evaluar"
+                : formatearFraccionCalificacion(intento);
 
             encabezado.append(tituloIntento, estadoIntento, notaIntento);
             bloqueIntento.appendChild(encabezado);
+
+            if (intento.tieneCorreccionPendiente) {
+                const avisoPendiente = document.createElement("p");
+                avisoPendiente.className = "texto-provisional";
+                avisoPendiente.textContent =
+                    "La calificación estará disponible cuando el docente evalúe las preguntas de corrección manual.";
+                bloqueIntento.appendChild(avisoPendiente);
+            }
 
             if (Array.isArray(intento.preguntas) && intento.preguntas.length) {
                 const tituloDesglose = document.createElement("p");
@@ -633,7 +643,9 @@ function renderizarTablaCalificaciones() {
                         : indicePregunta + 1;
 
                     elemento.textContent =
-                        `Pregunta ${numero}: ${formatearPuntaje(pregunta.puntuacionObtenida)} / ${formatearPuntaje(pregunta.puntuacionMaxima)}`;
+                        pregunta.estadoCorreccion === "pendiente"
+                            ? `Pregunta ${numero}: Pendiente de evaluación`
+                            : `Pregunta ${numero}: ${formatearPuntaje(pregunta.puntuacionObtenida)} / ${formatearPuntaje(pregunta.puntuacionMaxima)}`;
 
                     lista.appendChild(elemento);
                 });
