@@ -225,12 +225,13 @@ async function marcarExamenBorrador() {
                 throw new Error(datos.error || "No se pudo confirmar el estado borrador.");
             }
 
-            estadoServidorConfirmado = datos.estado || "borrador";
-
             if (
                 selectorCampo.value === campoEstudioId &&
-                selectorExamen.value === examenId
+                selectorExamen.value === examenId &&
+                examenEstadoCargado?.campoEstudioId === campoEstudioId &&
+                examenEstadoCargado?.examenId === examenId
             ) {
+                estadoServidorConfirmado = datos.estado || "borrador";
                 selectorEstadoExamen.value = estadoServidorConfirmado;
                 indicadorBorrador.hidden = estadoServidorConfirmado !== "borrador";
                 estadoEstadoExamen.classList.remove("estado-pendiente");
