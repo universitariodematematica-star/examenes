@@ -199,6 +199,8 @@ async function cargarDisponibilidad() {
     motorTiempoAleatorizacion.limpiar();
 
     estadoEstadoExamen.textContent = '';
+    indicadorBorrador.hidden = true;
+    limpiarErroresPublicacion();
 
     if (!campoEstudioId || !examenId) {
         return;
