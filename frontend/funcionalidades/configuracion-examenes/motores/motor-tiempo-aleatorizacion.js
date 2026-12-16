@@ -53,7 +53,7 @@
 
     duracionMinutosInput.addEventListener("input", () => {
         mostrarEstadoDisponibilidad("Cambios sin guardar");
-        alDetectarCambio?.();
+        alDetectarCambio?.("duracion", "Duración por intento");
     });
 
     [
@@ -62,7 +62,7 @@
     ].forEach((elemento) => {
         elemento.addEventListener("change", () => {
             mostrarEstadoAleatorizacion("Cambios sin guardar");
-            alDetectarCambio?.();
+            alDetectarCambio?.("duracion", "Duración por intento");
         });
     });
 
@@ -119,7 +119,8 @@
                     campoEstudioId,
                     examenId,
                     estado: datos.estado,
-                    cambioConfiguracion: datos.cambioConfiguracion
+                    cambioConfiguracion: datos.cambioConfiguracion,
+                    seccion: "duracion"
                 }
             }));
 
@@ -175,7 +176,8 @@
                     campoEstudioId,
                     examenId,
                     estado: datos.estado,
-                    cambioConfiguracion: datos.cambioConfiguracion
+                    cambioConfiguracion: datos.cambioConfiguracion,
+                    seccion: "aleatorizacion"
                 }
             }));
 
