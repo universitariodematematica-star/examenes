@@ -794,6 +794,7 @@ botonProcesar.addEventListener("click", () => {
                 asignarIdentificadoresOpciones(preguntaConIdentificadoresPrevios);
 
             preguntasAceptadas.push({
+                id: preguntaAnterior?.id,
                 numeroOriginal: pregunta.numero,
                 tipo: pregunta.tipo,
                 pregunta: preguntaConIdentificadores
