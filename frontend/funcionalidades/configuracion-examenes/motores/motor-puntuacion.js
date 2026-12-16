@@ -5,7 +5,8 @@
     API,
     obtenerPreguntasDisponibles,
     mostrarInformacionPregunta,
-    actualizarVisualizacionPuntuacion
+    actualizarVisualizacionPuntuacion,
+    alDetectarCambio
 }) {
     const formularioPuntuacion = document.getElementById("formulario-puntuacion");
     const puntuacionMaximaInput = document.getElementById("puntuacion-maxima");
@@ -77,6 +78,7 @@
             entrada.addEventListener("input", () => {
                 valoresIndividualesPreguntas.set(pregunta.id, entrada.value);
                 mostrarEstadoPuntuacion("Cambios sin guardar");
+                alDetectarCambio?.();
             });
 
             etiqueta.appendChild(entrada);
@@ -173,15 +175,18 @@
             renderizarValoresIndividuales();
             actualizarVisualizacionPuntuacion();
             mostrarEstadoPuntuacion("Cambios sin guardar");
+            alDetectarCambio?.();
         });
     });
 
     puntuacionMaximaInput.addEventListener("input", () => {
         mostrarEstadoPuntuacion("Cambios sin guardar");
+        alDetectarCambio?.();
     });
 
     valorPreguntaInput.addEventListener("input", () => {
         mostrarEstadoPuntuacion("Cambios sin guardar");
+        alDetectarCambio?.();
     });
 
     formularioPuntuacion.addEventListener("submit", async (evento) => {
