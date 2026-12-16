@@ -20,7 +20,7 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
 
 const app = initializeApp({
     credential: credencial,
-    projectId: "constructor-examenes"
+    projectId: process.env.FIREBASE_PROJECT_ID || "constructor-examenes"
 });
 
 module.exports = { app };
