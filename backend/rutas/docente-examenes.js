@@ -423,7 +423,8 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion",
         }
 
         await examenRef.update({
-            "configuracion.duracionMinutos": duracionMinutos
+            "configuracion.duracionMinutos": duracionMinutos,
+            estado: "borrador"
         });
 
         return res.status(200).json({
@@ -476,7 +477,8 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/a
 
         await examenRef.update({
             "configuracion.aleatorizarPreguntas": aleatorizarPreguntas,
-            "configuracion.aleatorizarRespuestas": aleatorizarRespuestas
+            "configuracion.aleatorizarRespuestas": aleatorizarRespuestas,
+            estado: "borrador"
         });
 
         return res.status(200).json({
@@ -615,7 +617,8 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/p
         }
 
         await examenRef.update({
-            "configuracion.puntuacion": puntuacion
+            "configuracion.puntuacion": puntuacion,
+            estado: "borrador"
         });
 
         return res.status(200).json({
@@ -826,7 +829,8 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/s
         }
 
         await examenRef.update({
-            "configuracion.seleccionPreguntas": seleccionPreguntas
+            "configuracion.seleccionPreguntas": seleccionPreguntas,
+            estado: "borrador"
         });
 
         return res.status(200).json({
