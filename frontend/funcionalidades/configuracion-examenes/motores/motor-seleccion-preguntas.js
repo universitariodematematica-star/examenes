@@ -497,7 +497,12 @@
 
             mostrarEstado("Guardado", true);
             document.dispatchEvent(new CustomEvent("examen-configuracion-guardada", {
-                detail: { campoEstudioId, examenId }
+                detail: {
+                    campoEstudioId,
+                    examenId,
+                    estado: datos.estado,
+                    cambioConfiguracion: datos.cambioConfiguracion
+                }
             }));
 
         } catch (error) {
