@@ -134,6 +134,30 @@ function crearClaveCicloActivo(estudianteUid, campoEstudioId, examenId) {
         .digest("hex");
 }
 
+async function examenPublicadoEnTransaccion(transaccion, ciclo) {
+    if (
+        typeof ciclo?.campoEstudioId !== "string" ||
+        !ciclo.campoEstudioId.trim() ||
+        typeof ciclo?.examenId !== "string" ||
+        !ciclo.examenId.trim()
+    ) {
+        return false;
+    }
+
+    const referenciaExamen = db
+        .collection("campos_estudio")
+        .doc(ciclo.campoEstudioId)
+        .collection("examenes")
+        .doc(ciclo.examenId);
+
+    const examenSnapshot = await transaccion.get(referenciaExamen);
+
+    return (
+        examenSnapshot.exists &&
+        examenSnapshot.data().estado === "publicado"
+    );
+}
+
 
 
 // Obtener el ciclo activo o crear uno nuevo para el estudiante.
@@ -175,7 +199,24 @@ router.post(
                 // Coordinar la creaciÒ³n del ciclo con los cambios de cobertura.
                 await transaccion.get(referenciaCoordinacionGlobal);
 
+                const referenciaCampo = db
+                    .collection("campos_estudio")
+                    .doc(campoId);
+                const referenciaExamen = referenciaCampo
+                    .collection("examenes")
+                    .doc(examenIdLimpio);
+                const examenSnapshot = await transaccion.get(referenciaExamen);
 
+                if (
+                    !examenSnapshot.exists ||
+                    examenSnapshot.data().estado !== "publicado"
+                ) {
+                    const error = new Error(
+                        "El examen no existe o ya no está publicado."
+                    );
+                    error.statusCode = 404;
+                    throw error;
+                }
 
                 const indiceSnapshot = await transaccion.get(referenciaIndice);
 
@@ -360,26 +401,16 @@ router.post(
                     .collectionGroup("integrantes")
                     .where("uid", "==", estudianteUid);
 
-                const referenciaCampo = db
-                    .collection("campos_estudio")
-                    .doc(campoId);
-
-                const referenciaExamen = referenciaCampo
-                    .collection("examenes")
-                    .doc(examenIdLimpio);
-
                 const [
                     asignacionesSnapshot,
                     membresiasSnapshot,
                     campoSnapshot,
-                    examenSnapshot,
                     ciclosAnterioresSnapshot,
                     exclusionesSnapshot
                 ] = await Promise.all([
                     transaccion.get(consultaAsignaciones),
                     transaccion.get(consultaMembresias),
                     transaccion.get(referenciaCampo),
-                    transaccion.get(referenciaExamen),
                     transaccion.get(
                         coleccionCiclos.where(
                             "estudianteUid",
@@ -1116,6 +1147,13 @@ router.get(
                     return {
                         statusCode: 403,
                         error: "No tienes autorización para consultar este ciclo."
+                    };
+                }
+
+                if (!(await examenPublicadoEnTransaccion(transaccion, ciclo))) {
+                    return {
+                        statusCode: 409,
+                        error: "El examen ya no está publicado y no está disponible."
                     };
                 }
 
@@ -2004,6 +2042,13 @@ router.get(
                     return { statusCode: 403, error: "No tienes autorización para consultar este ciclo." };
                 }
 
+                if (!(await examenPublicadoEnTransaccion(transaccion, ciclo))) {
+                    return {
+                        statusCode: 409,
+                        error: "El examen ya no está publicado y no está disponible."
+                    };
+                }
+
                 const intentoSnapshot = await transaccion.get(referenciaIntento);
 
                 if (!intentoSnapshot.exists) {
@@ -2101,6 +2146,13 @@ router.post(
                     return {
                         statusCode: 403,
                         error: "El ciclo no pertenece a este estudiante."
+                    };
+                }
+
+                if (!(await examenPublicadoEnTransaccion(transaccion, ciclo))) {
+                    return {
+                        statusCode: 409,
+                        error: "El examen ya no está publicado y no está disponible."
                     };
                 }
 
@@ -2250,6 +2302,13 @@ router.post(
                     return {
                         statusCode: 403,
                         error: "El ciclo no pertenece a este estudiante."
+                    };
+                }
+
+                if (!(await examenPublicadoEnTransaccion(transaccion, ciclo))) {
+                    return {
+                        statusCode: 409,
+                        error: "El examen ya no está publicado y no está disponible."
                     };
                 }
 
@@ -2507,6 +2566,13 @@ router.put(
 
                 if (ciclo.estudianteUid !== estudianteUid) {
                     return { statusCode: 403, error: "No tienes autorización para modificar este ciclo." };
+                }
+
+                if (!(await examenPublicadoEnTransaccion(transaccion, ciclo))) {
+                    return {
+                        statusCode: 409,
+                        error: "El examen ya no está publicado y no está disponible."
+                    };
                 }
 
                 const intentoSnapshot = await transaccion.get(referenciaIntento);
