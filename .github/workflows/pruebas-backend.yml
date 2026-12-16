@@ -1,0 +1,32 @@
+name: Pruebas automáticas del backend
+
+on:
+  push:
+    branches:
+      - feature/validacion-publicacion-examenes
+    paths:
+      - "backend/**"
+      - ".github/workflows/pruebas-backend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.21.0"
+
+      - name: Instalar dependencias
+        working-directory: backend
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        working-directory: backend
+        run: npm test
