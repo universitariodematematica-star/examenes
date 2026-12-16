@@ -4,7 +4,8 @@
     obtenerToken,
     API,
     alCargarPreguntas,
-    actualizarVisualizacionPuntuacion
+    actualizarVisualizacionPuntuacion,
+    alDetectarCambio
 }) {
     const cantidadPreguntasInput = document.getElementById("cantidad-preguntas");
     const totalPreguntasDisponibles = document.getElementById("total-preguntas-disponibles");
@@ -496,6 +497,14 @@
             }
 
             mostrarEstado("Guardado", true);
+            document.dispatchEvent(new CustomEvent("examen-configuracion-guardada", {
+                detail: {
+                    campoEstudioId,
+                    examenId,
+                    estado: datos.estado,
+                    cambioConfiguracion: datos.cambioConfiguracion
+                }
+            }));
 
         } catch (error) {
             console.error("Error al guardar la selección de preguntas:", error);
@@ -508,9 +517,27 @@
     botonGuardar.addEventListener("click", guardar);
 
     document.querySelectorAll(
-        'input[name="modalidadSeleccion"]'
+        'input[name="modalidadSeleccion"], input[name="modalidadCombinada"]'
     ).forEach((opcion) => {
-        opcion.addEventListener("change", actualizarModalidadSeleccion);
+        opcion.addEventListener("change", () => {
+            actualizarModalidadSeleccion();
+            mostrarEstado("Cambios sin guardar");
+            alDetectarCambio?.();
+        });
+    });
+
+    cantidadPreguntasInput.addEventListener("input", () => {
+        mostrarEstado("Cambios sin guardar");
+        alDetectarCambio?.();
+    });
+
+    [contenedorSeleccionManual, contenedorPreguntasObligatorias].forEach((contenedor) => {
+        contenedor.addEventListener("change", (evento) => {
+            if (!evento.target?.matches?.('input[type="checkbox"]')) return;
+
+            mostrarEstado("Cambios sin guardar");
+            alDetectarCambio?.();
+        });
     });
 
     selectorExamen.addEventListener("change", cargar);

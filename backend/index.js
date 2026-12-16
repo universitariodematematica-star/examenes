@@ -25,7 +25,8 @@ app.disable("x-powered-by");
 
 const origenesPermitidos = [
     "http://localhost:5500",
-    "https://universitariodematematica-star.github.io"
+    "https://universitariodematematica-star.github.io",
+    "https://examenes-preproduccion.onrender.com"
 ];
 
 app.use((req, res, next) => {

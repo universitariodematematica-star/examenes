@@ -167,19 +167,145 @@ selectorCampo.addEventListener("change", async () => {
 const selectorEstadoExamen = document.getElementById("selector-estado-examen");
 const botonGuardarEstadoExamen = document.getElementById("guardar-estado-examen");
 const estadoEstadoExamen = document.getElementById("estado-estado-examen");
+const indicadorBorrador = document.getElementById("indicador-borrador");
+const erroresPublicacion = document.getElementById("errores-publicacion-examen");
+
+let estadoServidorConfirmado = null;
+let examenEstadoCargado = null;
+const solicitudesBorrador = new Map();
+const cambiosPendientesBorrador = new Set();
+
+async function marcarExamenBorrador() {
+    const campoEstudioId = selectorCampo.value;
+    const examenId = selectorExamen.value;
+
+    if (!campoEstudioId || !examenId) {
+        return;
+    }
+
+    const clave = campoEstudioId + ":" + examenId;
+
+    // Si el estado todavía se está consultando, conservar el cambio del usuario.
+    // Se procesará en cuanto termine la carga y se confirme el estado del examen.
+    if (
+        !examenEstadoCargado ||
+        examenEstadoCargado.campoEstudioId !== campoEstudioId ||
+        examenEstadoCargado.examenId !== examenId
+    ) {
+        cambiosPendientesBorrador.add(clave);
+        return;
+    }
+
+    cambiosPendientesBorrador.delete(clave);
+
+    if (estadoServidorConfirmado === "borrador") {
+        return;
+    }
+    if (estadoServidorConfirmado !== "publicado") {
+        return;
+    }
+
+    if (solicitudesBorrador.has(clave)) {
+        return solicitudesBorrador.get(clave);
+    }
+
+    selectorEstadoExamen.value = "borrador";
+    indicadorBorrador.hidden = false;
+    estadoEstadoExamen.classList.remove("estado-guardado");
+    estadoEstadoExamen.classList.add("estado-pendiente");
+    estadoEstadoExamen.textContent = "Cambio detectado. Marcando el examen como borrador...";
+
+    const solicitud = (async () => {
+        try {
+            const token = await obtenerToken();
+
+            const respuesta = await fetch(
+                `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/estado`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ estado: "borrador" })
+                }
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(datos.error || "No se pudo confirmar el estado borrador.");
+            }
+
+            if (
+                selectorCampo.value === campoEstudioId &&
+                selectorExamen.value === examenId &&
+                examenEstadoCargado?.campoEstudioId === campoEstudioId &&
+                examenEstadoCargado?.examenId === examenId
+            ) {
+                estadoServidorConfirmado = datos.estado || "borrador";
+                selectorEstadoExamen.value = estadoServidorConfirmado;
+                indicadorBorrador.hidden = estadoServidorConfirmado !== "borrador";
+                estadoEstadoExamen.classList.remove("estado-pendiente");
+                estadoEstadoExamen.classList.add("estado-guardado");
+                estadoEstadoExamen.textContent = "El examen pasó automáticamente a borrador.";
+            }
+        } catch (error) {
+
+            if (
+                selectorCampo.value === campoEstudioId &&
+                selectorExamen.value === examenId
+            ) {
+                selectorEstadoExamen.value = estadoServidorConfirmado;
+                indicadorBorrador.hidden = estadoServidorConfirmado !== "borrador";
+                estadoEstadoExamen.classList.remove("estado-guardado");
+                estadoEstadoExamen.classList.add("estado-pendiente");
+                estadoEstadoExamen.textContent =
+                    "No se pudo confirmar el borrador en el servidor: " + error.message;
+            }
+        } finally {
+            solicitudesBorrador.delete(clave);
+        }
+    })();
+
+    solicitudesBorrador.set(clave, solicitud);
+    return solicitud;
+}
+
+function limpiarErroresPublicacion() {
+    erroresPublicacion.replaceChildren();
+    erroresPublicacion.hidden = true;
+}
+
+function mostrarErroresPublicacion(errores) {
+    erroresPublicacion.replaceChildren();
+
+    for (const error of errores) {
+        const elemento = document.createElement("li");
+        elemento.textContent = String(error);
+        erroresPublicacion.appendChild(elemento);
+    }
+
+    erroresPublicacion.hidden = errores.length === 0;
+}
 
 const motorTiempoAleatorizacion = crearMotorTiempoAleatorizacion({
     selectorCampo,
     selectorExamen,
     obtenerToken,
-    API
+    API,
+    alDetectarCambio: marcarExamenBorrador
 });
 async function cargarDisponibilidad() {
     const campoEstudioId = selectorCampo.value;
     const examenId = selectorExamen.value;
     motorTiempoAleatorizacion.limpiar();
+    estadoServidorConfirmado = null;
+    examenEstadoCargado = null;
 
     estadoEstadoExamen.textContent = '';
+    indicadorBorrador.hidden = true;
+    limpiarErroresPublicacion();
 
     if (!campoEstudioId || !examenId) {
         return;
@@ -204,9 +330,30 @@ async function cargarDisponibilidad() {
             throw new Error(datos.error || "No se pudo consultar la disponibilidad.");
         }
 
-        selectorEstadoExamen.value = datos.estado || "borrador";
+        // Ignorar respuestas tardías si el usuario ya seleccionó otro examen.
+        if (
+            selectorCampo.value !== campoEstudioId ||
+            selectorExamen.value !== examenId
+        ) {
+            return;
+        }
+
+        estadoServidorConfirmado = datos.estado || "borrador";
+        examenEstadoCargado = { campoEstudioId, examenId };
+        selectorEstadoExamen.value = estadoServidorConfirmado;
+        indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
+        limpiarErroresPublicacion();
 
         motorTiempoAleatorizacion.cargar(datos.configuracion);
+
+        // Si hubo una edición mientras se consultaba el estado, procesarla ahora.
+        const clave = campoEstudioId + ":" + examenId;
+        if (cambiosPendientesBorrador.has(clave)) {
+            cambiosPendientesBorrador.delete(clave);
+            if (estadoServidorConfirmado === "publicado") {
+                void marcarExamenBorrador();
+            }
+        }
 
     } catch (error) {
         console.error("Error al consultar la disponibilidad:", error);
@@ -256,22 +403,56 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         const datos = await respuesta.json();
 
         if (!respuesta.ok) {
-            throw new Error(datos.error || "No se pudo guardar el estado del examen.");
+            const error = new Error(datos.error || "No se pudo guardar el estado del examen.");
+            error.errores = Array.isArray(datos.errores) ? datos.errores : [];
+            throw error;
         }
 
-        selectorEstadoExamen.value = datos.estado || estado;
+        estadoServidorConfirmado = datos.estado || estado;
+        examenEstadoCargado = { campoEstudioId, examenId };
+        selectorEstadoExamen.value = estadoServidorConfirmado;
+        indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
+        limpiarErroresPublicacion();
         estadoEstadoExamen.classList.remove("estado-pendiente");
         estadoEstadoExamen.classList.add("estado-guardado");
-        estadoEstadoExamen.textContent = "Estado guardado correctamente.";
+        estadoEstadoExamen.textContent = datos.mensaje || "Estado guardado correctamente.";
 
     } catch (error) {
         console.error("Error al guardar el estado del examen:", error);
         estadoEstadoExamen.classList.remove("estado-guardado");
         estadoEstadoExamen.classList.add("estado-pendiente");
         estadoEstadoExamen.textContent = "Error al guardar: " + error.message;
+        mostrarErroresPublicacion(error.errores || []);
     } finally {
         botonGuardarEstadoExamen.disabled = false;
     }
+});
+
+document.addEventListener("examen-configuracion-guardada", (evento) => {
+    const {
+        campoEstudioId,
+        examenId,
+        estado = "borrador",
+        cambioConfiguracion = false
+    } = evento.detail || {};
+
+    if (
+        campoEstudioId !== selectorCampo.value ||
+        examenId !== selectorExamen.value
+    ) {
+        return;
+    }
+
+    estadoServidorConfirmado = estado;
+    examenEstadoCargado = { campoEstudioId, examenId };
+    selectorEstadoExamen.value = estado;
+    indicadorBorrador.hidden = estado !== "borrador";
+    limpiarErroresPublicacion();
+    estadoEstadoExamen.classList.remove("estado-pendiente");
+    estadoEstadoExamen.classList.add("estado-guardado");
+    estadoEstadoExamen.textContent = cambioConfiguracion
+        ? "Configuración guardada. El examen quedó en estado borrador."
+        : "Configuración guardada sin cambios en el estado del examen.";
 });
 
 cargarCamposEstudio();
@@ -321,6 +502,7 @@ const motorSeleccionPreguntas = crearMotorSeleccionPreguntas({
     selectorExamen,
     obtenerToken,
     API,
+    alDetectarCambio: marcarExamenBorrador,
     alCargarPreguntas: () => motorPuntuacion?.renderizarValoresIndividuales(),
     actualizarVisualizacionPuntuacion
 });
@@ -330,6 +512,7 @@ motorPuntuacion = crearMotorPuntuacion({
     selectorExamen,
     obtenerToken,
     API,
+    alDetectarCambio: marcarExamenBorrador,
     obtenerPreguntasDisponibles: () => motorSeleccionPreguntas.getPreguntasDisponibles(),
     mostrarInformacionPregunta: (contenedor, pregunta) =>
         motorSeleccionPreguntas.mostrarInformacionPregunta(contenedor, pregunta),
