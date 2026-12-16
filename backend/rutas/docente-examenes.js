@@ -2,6 +2,7 @@
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { app } = require("../firebase-admin");
 const verificarDocente = require("../middleware/verificar-docente");
+const { validarConfiguracionPublicacion } = require("../utils/motor-validacion-publicacion");
 
 const router = express.Router();
 const db = getFirestore(app);
@@ -856,28 +857,74 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/estado", verifi
 
     try {
         const campoRef = db.collection("campos_estudio").doc(campoEstudioId);
-        const campoSnapshot = await campoRef.get();
+        const examenRef = campoRef.collection("examenes").doc(examenId);
 
-        if (!campoSnapshot.exists) {
+        const resultado = await db.runTransaction(async (transaction) => {
+            const campoSnapshot = await transaction.get(campoRef);
+
+            if (!campoSnapshot.exists) {
+                return { noEncontrado: "campo" };
+            }
+
+            const examenSnapshot = await transaction.get(examenRef);
+
+            if (!examenSnapshot.exists) {
+                return { noEncontrado: "examen" };
+            }
+
+            if (estado === "borrador") {
+                transaction.update(examenRef, { estado: "borrador" });
+                return { estado: "borrador" };
+            }
+
+            const preguntasSnapshot = await transaction.get(
+                examenRef.collection("preguntas").where("estado", "==", "activa")
+            );
+
+            const preguntasActivas = preguntasSnapshot.docs.map(documento => ({
+                id: documento.id
+            }));
+
+            const validacion = validarConfiguracionPublicacion(
+                examenSnapshot.data(),
+                preguntasActivas
+            );
+
+            if (!validacion.valido) {
+                return {
+                    noPublicado: true,
+                    errores: validacion.errores
+                };
+            }
+
+            transaction.update(examenRef, { estado: "publicado" });
+            return { estado: "publicado" };
+        });
+
+        if (resultado.noEncontrado === "campo") {
             return res.status(404).json({
                 error: "El campo de estudio seleccionado no existe."
             });
         }
 
-        const examenRef = campoRef.collection("examenes").doc(examenId);
-        const examenSnapshot = await examenRef.get();
-
-        if (!examenSnapshot.exists) {
+        if (resultado.noEncontrado === "examen") {
             return res.status(404).json({
                 error: "El examen seleccionado no existe en este campo de estudio."
             });
         }
 
-        await examenRef.update({ estado });
+        if (resultado.noPublicado) {
+            return res.status(400).json({
+                error: "El examen no puede publicarse porque su configuración está incompleta o contiene errores.",
+                errores: resultado.errores
+            });
+        }
 
         return res.status(200).json({
-            estado,
-            mensaje: "El estado del examen se actualizo correctamente."
+            estado: resultado.estado,
+            mensaje: resultado.estado === "publicado"
+                ? "El examen se publicó correctamente."
+                : "El examen volvió a estado borrador."
         });
 
     } catch (error) {
