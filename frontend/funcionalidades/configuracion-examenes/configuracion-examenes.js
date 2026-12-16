@@ -187,6 +187,21 @@ function obtenerCambiosPendientesActuales() {
     return clave ? Array.from(cambiosPendientesConfiguracion.get(clave)?.values() || []) : [];
 }
 
+let claveExamenSeleccionado = obtenerClaveExamenActual();
+
+function limpiarPendientesAlCambiarSeleccion() {
+    const nuevaClave = obtenerClaveExamenActual();
+
+    if (claveExamenSeleccionado && claveExamenSeleccionado !== nuevaClave) {
+        cambiosPendientesConfiguracion.delete(claveExamenSeleccionado);
+    }
+
+    claveExamenSeleccionado = nuevaClave;
+}
+
+selectorCampo.addEventListener("change", limpiarPendientesAlCambiarSeleccion);
+selectorExamen.addEventListener("change", limpiarPendientesAlCambiarSeleccion);
+
 async function marcarExamenBorrador(seccion, etiqueta) {
     const campoEstudioId = selectorCampo.value;
     const examenId = selectorExamen.value;
@@ -402,6 +417,8 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         estadoEstadoExamen.classList.add("estado-pendiente");
         estadoEstadoExamen.textContent =
             "No se puede publicar el examen porque hay parámetros sin guardar.";
+        selectorEstadoExamen.value = estadoServidorConfirmado || "borrador";
+        indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
         mostrarErroresPublicacion(cambiosPendientes);
         return;
     }
@@ -453,6 +470,10 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         estadoEstadoExamen.classList.remove("estado-guardado");
         estadoEstadoExamen.classList.add("estado-pendiente");
         estadoEstadoExamen.textContent = "Error al guardar: " + error.message;
+        if (error.cambiosPendientes?.length) {
+            selectorEstadoExamen.value = estadoServidorConfirmado || "borrador";
+            indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
+        }
         mostrarErroresPublicacion(
             error.cambiosPendientes?.length
                 ? error.cambiosPendientes
