@@ -78,7 +78,7 @@
             entrada.addEventListener("input", () => {
                 valoresIndividualesPreguntas.set(pregunta.id, entrada.value);
                 mostrarEstadoPuntuacion("Cambios sin guardar");
-                alDetectarCambio?.();
+                alDetectarCambio?.("puntuacion", "Puntuación de las preguntas");
             });
 
             etiqueta.appendChild(entrada);
@@ -175,18 +175,18 @@
             renderizarValoresIndividuales();
             actualizarVisualizacionPuntuacion();
             mostrarEstadoPuntuacion("Cambios sin guardar");
-            alDetectarCambio?.();
+            alDetectarCambio?.("puntuacion", "Puntuación de las preguntas");
         });
     });
 
     puntuacionMaximaInput.addEventListener("input", () => {
         mostrarEstadoPuntuacion("Cambios sin guardar");
-        alDetectarCambio?.();
+        alDetectarCambio?.("puntuacion", "Puntuación de las preguntas");
     });
 
     valorPreguntaInput.addEventListener("input", () => {
         mostrarEstadoPuntuacion("Cambios sin guardar");
-        alDetectarCambio?.();
+        alDetectarCambio?.("puntuacion", "Puntuación de las preguntas");
     });
 
     formularioPuntuacion.addEventListener("submit", async (evento) => {
@@ -277,7 +277,8 @@
                     campoEstudioId,
                     examenId,
                     estado: datos.estado,
-                    cambioConfiguracion: datos.cambioConfiguracion
+                    cambioConfiguracion: datos.cambioConfiguracion,
+                    seccion: "puntuacion"
                 }
             }));
 

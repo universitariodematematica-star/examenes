@@ -106,9 +106,8 @@ async function construirResultadosCalificaciones(
                 const calificacion = calificacionSnapshot.data();
                 const resumen = calificacion.resumen || {};
 
-                if (tieneCorreccionPendiente(resumen)) {
-                    continue;
-                }
+                const correccionPendiente =
+                    tieneCorreccionPendiente(resumen);
 
                 const puntaje = numeroValido(
                     resumen.puntuacionObtenidaProvisional
@@ -119,9 +118,9 @@ async function construirResultadosCalificaciones(
                 );
 
                 if (
-                    puntaje === null ||
                     puntuacionMaxima === null ||
-                    puntuacionMaxima <= 0
+                    puntuacionMaxima <= 0 ||
+                    (!correccionPendiente && puntaje === null)
                 ) {
                     continue;
                 }
@@ -134,8 +133,12 @@ async function construirResultadosCalificaciones(
                     numeroIntento:
                         intento.numeroIntento ?? 0,
                     estado: intento.estado,
-                    puntaje,
+                    puntaje: correccionPendiente ? null : puntaje,
                     puntuacionMaxima,
+                    tieneCorreccionPendiente: correccionPendiente,
+                    estadoCorreccion: correccionPendiente
+                        ? "pendiente"
+                        : "completada",
                     publicada: true,
                     estadoPublicacion: "publicada",
                     preguntas: prepararPreguntas(calificacion)
@@ -148,15 +151,17 @@ async function construirResultadosCalificaciones(
             (a.numeroIntento - b.numeroIntento)
         );
 
-        const mejorIntento = intentos.reduce(
-            (mejor, actual) => {
-                if (!mejor || actual.puntaje > mejor.puntaje) {
-                    return actual;
-                }
-                return mejor;
-            },
-            null
-        );
+        const mejorIntento = intentos
+            .filter(intento => !intento.tieneCorreccionPendiente)
+            .reduce(
+                (mejor, actual) => {
+                    if (!mejor || actual.puntaje > mejor.puntaje) {
+                        return actual;
+                    }
+                    return mejor;
+                },
+                null
+            );
 
         const maximoIntentos = cicloMasReciente
             ? cicloMasReciente.datos.intentosPermitidos ?? null

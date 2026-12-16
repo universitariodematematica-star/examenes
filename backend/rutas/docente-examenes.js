@@ -1161,10 +1161,22 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/s
 router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/estado", verificarDocente, async (req, res) => {
     const { campoEstudioId, examenId } = req.params;
     const { estado } = req.body || {};
+    const cambiosPendientes = Array.isArray(req.body?.cambiosPendientes)
+        ? req.body.cambiosPendientes.filter(
+            cambio => typeof cambio === "string" && cambio.trim().length > 0
+        )
+        : [];
 
     if (!["borrador", "publicado"].includes(estado)) {
         return res.status(400).json({
             error: "El estado debe ser borrador o publicado."
+        });
+    }
+
+    if (estado === "publicado" && cambiosPendientes.length > 0) {
+        return res.status(409).json({
+            error: "No se puede publicar el examen porque hay parámetros sin guardar.",
+            cambiosPendientes
         });
     }
 
