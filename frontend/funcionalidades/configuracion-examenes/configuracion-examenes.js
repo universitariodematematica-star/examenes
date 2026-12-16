@@ -179,7 +179,18 @@ async function marcarExamenBorrador() {
     const campoEstudioId = selectorCampo.value;
     const examenId = selectorExamen.value;
 
-    if (!campoEstudioId || !examenId) return;
+    console.info("[DIAGNOSTICO-BORRADOR] Cambio detectado", {
+        campoEstudioId,
+        examenId,
+        estadoServidorConfirmado,
+        examenEstadoCargado,
+        estadoVisible: selectorEstadoExamen.value
+    });
+
+    if (!campoEstudioId || !examenId) {
+        console.warn("[DIAGNOSTICO-BORRADOR] Detenido: falta seleccionar campo o examen.");
+        return;
+    }
 
     const clave = campoEstudioId + ":" + examenId;
 
@@ -191,13 +202,30 @@ async function marcarExamenBorrador() {
         examenEstadoCargado.examenId !== examenId
     ) {
         cambiosPendientesBorrador.add(clave);
+        console.warn("[DIAGNOSTICO-BORRADOR] Detenido: estado aún no cargado o corresponde a otro examen.", {
+            clave,
+            examenEstadoCargado,
+            cambiosPendientesBorrador: Array.from(cambiosPendientesBorrador)
+        });
         return;
     }
 
     cambiosPendientesBorrador.delete(clave);
 
-    if (estadoServidorConfirmado === "borrador") return;
-    if (estadoServidorConfirmado !== "publicado") return;
+    if (estadoServidorConfirmado === "borrador") {
+        console.info("[DIAGNOSTICO-BORRADOR] Sin solicitud: el estado confirmado ya es borrador.");
+        return;
+    }
+    if (estadoServidorConfirmado !== "publicado") {
+        console.warn("[DIAGNOSTICO-BORRADOR] Detenido: estado confirmado distinto de publicado.", {
+            estadoServidorConfirmado,
+            examenEstadoCargado,
+            clave
+        });
+        return;
+    }
+
+    console.info("[DIAGNOSTICO-BORRADOR] Estado publicado confirmado; se actualizará el selector y se enviará PATCH.");
 
     if (solicitudesBorrador.has(clave)) {
         return solicitudesBorrador.get(clave);
@@ -227,6 +255,12 @@ async function marcarExamenBorrador() {
 
             const datos = await respuesta.json();
 
+            console.info("[DIAGNOSTICO-BORRADOR] Respuesta del servidor", {
+                status: respuesta.status,
+                ok: respuesta.ok,
+                datos
+            });
+
             if (!respuesta.ok) {
                 throw new Error(datos.error || "No se pudo confirmar el estado borrador.");
             }
@@ -245,7 +279,7 @@ async function marcarExamenBorrador() {
                 estadoEstadoExamen.textContent = "El examen pasó automáticamente a borrador.";
             }
         } catch (error) {
-            console.error("Error al devolver automáticamente el examen a borrador:", error);
+            console.error("[DIAGNOSTICO-BORRADOR] Falló la solicitud automática:", error);
 
             if (
                 selectorCampo.value === campoEstudioId &&
