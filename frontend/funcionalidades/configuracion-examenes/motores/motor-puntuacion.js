@@ -267,6 +267,9 @@
 
             mostrarEstadoPuntuacion("Guardado");
             actualizarVisualizacionPuntuacion();
+            document.dispatchEvent(new CustomEvent("examen-configuracion-guardada", {
+                detail: { campoEstudioId, examenId }
+            }));
 
         } catch (error) {
             console.error("Error al guardar la puntuacion:", error);
