@@ -9,7 +9,7 @@
 </head>
 <body>
 
-    <main class="contenedor-configuracion">
+    <main class="contenedor-configuracion" id="inicio-configuracion">
 
         <header class="encabezado-configuracion">
             <div>
@@ -32,8 +32,7 @@
             </p>
         </section>
 
-        <section class="bloque-configuracion seleccion-examen">
-            <h3>Seleccionar examen</h3>
+        <details class="bloque-configuracion seleccion-examen"><summary class="titulo-configuracion"><h3>Seleccionar examen</h3></summary>
 
             <div class="grupo-campos">
                 <div class="campo">
@@ -50,12 +49,11 @@
                     </select>
                 </div>
             </div>
-        </section>
+        </details>
 
         <form id="formulario-configuracion">
 
-            <section class="bloque-configuracion">
-                <h3>1. Parámetros de presentación</h3>
+            <details class="bloque-configuracion"><summary class="titulo-configuracion"><h3>1. Parámetros de presentación</h3></summary>
 
                 <div class="grupo-campos">
                     <div class="campo">
@@ -78,14 +76,13 @@
                     </button>
                     <p id="estado-disponibilidad" role="status" aria-live="polite"></p>
                 </div>
-            </section>
+            </details>
 
         </form>
 
         <form id="formulario-aleatorizacion">
 
-            <section class="bloque-configuracion">
-                <h3>2. Orden de las preguntas y respuestas</h3>
+            <details class="bloque-configuracion"><summary class="titulo-configuracion"><h3>2. Orden de las preguntas y respuestas</h3></summary>
 
                 <div class="opciones-aleatorizacion">
                     <label class="opcion-configuracion" for="aleatorizar-preguntas">
@@ -111,12 +108,11 @@
                     </button>
                     <p id="estado-aleatorizacion" role="status" aria-live="polite"></p>
                 </div>
-            </section>
+            </details>
 
         </form>
 
-            <section class="bloque-configuracion" id="seccion-seleccion-preguntas">
-                <h3>3. Selección de preguntas</h3>
+            <details class="bloque-configuracion" id="seccion-seleccion-preguntas"><summary class="titulo-configuracion"><h3>3. Selección de preguntas</h3></summary>
 
                 <div class="campo">
                     <label for="cantidad-preguntas">Cantidad de preguntas del examen</label>
@@ -234,10 +230,9 @@
                     </button>
                     <p id="estado-seleccion-preguntas" role="status" aria-live="polite"></p>
                 </div>
-            </section>
+            </details>
         <form id="formulario-puntuacion">
-            <section class="bloque-configuracion">
-                <h3>4. Valor de las preguntas</h3>
+            <details class="bloque-configuracion"><summary class="titulo-configuracion"><h3>4. Valor de las preguntas</h3></summary>
 
                 <div class="campo">
                     <label for="puntuacion-maxima">Puntuación máxima del examen</label>
@@ -300,11 +295,10 @@
                     </button>
                     <p id="estado-puntuacion" role="status" aria-live="polite"></p>
                 </div>
-            </section>
+            </details>
         </form>
 
-                <section class="bloque-configuracion" id="seccion-estado-examen">
-            <h3>5. Estado del examen</h3>
+                <details class="bloque-configuracion" id="seccion-estado-examen"><summary class="titulo-configuracion"><h3>5. Estado del examen</h3></summary>
 
             <p>Determina si el examen permanece como borrador o est&aacute; publicado.</p>
 
@@ -326,8 +320,13 @@
                 </p>
                 <ul id="errores-publicacion-examen" role="alert" hidden></ul>
             </div>
-        </section>
-<footer class="pie-configuracion">
+        </details>
+        <a href="#inicio-configuracion" class="boton-volver-arriba">
+            <span aria-hidden="true">↑</span>
+            Volver arriba
+        </a>
+
+        <footer class="pie-configuracion">
             Configuración de Exámenes · Administración docente
         </footer>
 

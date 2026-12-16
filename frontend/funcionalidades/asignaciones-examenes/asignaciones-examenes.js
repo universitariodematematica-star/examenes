@@ -37,8 +37,6 @@ const elementos = {
 
     filtroCampo: document.getElementById("filtro-campo-estudio"),
     filtroExamen: document.getElementById("filtro-examen"),
-    contenidoHistorial: document.getElementById("contenido-historial"),
-    toggleHistorial: document.getElementById("boton-toggle-historial"),
     limpiarFiltros: document.getElementById("boton-limpiar-filtros"),
     mensajeHistorial: document.getElementById("mensaje-historial"),
     tablaHistorial: document.getElementById("tabla-historial"),

@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<main class="constructor" hidden>
+<main id="inicio-constructor" class="constructor" hidden>
 
     <header class="encabezado">
         <div>
@@ -36,14 +36,14 @@
         </div>
     </header>
 
-    <section class="seccion">
-        <div class="titulo-seccion">
+    <details class="seccion">
+        <summary class="titulo-seccion">
             <span class="numero-seccion">01</span>
-            <div>
-                <h2>Información del examen</h2>
-                <p>Identifica la evaluación que vas a crear.</p>
-            </div>
-        </div>
+            <span class="texto-titulo-seccion">
+                <span class="encabezado-seccion" role="heading" aria-level="2">Información del examen</span>
+                <span class="descripcion-seccion">Identifica la evaluación que vas a crear.</span>
+            </span>
+        </summary>
 
                 <div class="campo">
             <label for="campo-estudio">Campo de estudio</label>
@@ -90,16 +90,16 @@
             <textarea id="descripcion-examen" rows="3"
                 placeholder="Escribe una breve descripción del examen..."></textarea>
         </div>
-    </section>
+    </details>
 
-    <section class="seccion">
-        <div class="titulo-seccion">
+    <details class="seccion">
+        <summary class="titulo-seccion">
             <span class="numero-seccion">02</span>
-            <div>
-                <h2>Importar preguntas</h2>
-                <p>Pega aquí las preguntas generadas con NotebookLM.</p>
-            </div>
-        </div>
+            <span class="texto-titulo-seccion">
+                <span class="encabezado-seccion" role="heading" aria-level="2">Importar preguntas</span>
+                <span class="descripcion-seccion">Pega aquí las preguntas generadas con NotebookLM.</span>
+            </span>
+        </summary>
 
         <div class="instruccion">
             Puedes combinar diferentes tipos de preguntas en un mismo bloque.
@@ -137,16 +137,16 @@
             <button type="button" class="boton-secundario" id="limpiar-contenido">Limpiar contenido</button>
             <button type="button" class="boton-principal" id="procesar-preguntas">Procesar preguntas →</button>
         </div>
-    </section>
+    </details>
 
-    <section class="seccion">
-        <div class="titulo-seccion">
+    <details class="seccion">
+        <summary class="titulo-seccion">
             <span class="numero-seccion">03</span>
-            <div>
-                <h2>Vista previa del examen</h2>
-                <p>Comprueba cómo verán los estudiantes las preguntas.</p>
-            </div>
-        </div>
+            <span class="texto-titulo-seccion">
+                <span class="encabezado-seccion" role="heading" aria-level="2">Vista previa del examen</span>
+                <span class="descripcion-seccion">Comprueba cómo verán los estudiantes las preguntas.</span>
+            </span>
+        </summary>
 
         <div class="resumen-preguntas">
             <div class="dato-resumen">
@@ -177,7 +177,11 @@
                 <p id="estado-guardado-examen" class="estado-guardado-examen" role="status" aria-live="polite"></p>
                 <button type="button" id="guardar-examen" class="boton-principal" disabled>Guardar examen</button>
             </div>
-    </section>
+    </details>
+
+    <a class="boton-volver-arriba" href="#inicio-constructor" aria-label="Volver arriba, al encabezado del Constructor de Exámenes">
+        <span aria-hidden="true">↑</span> Volver arriba
+    </a>
 
     <footer class="pie-constructor">
         <span>Constructor de Exámenes</span>

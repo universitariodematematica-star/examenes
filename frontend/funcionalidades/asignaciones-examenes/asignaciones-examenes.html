@@ -18,7 +18,7 @@
 </head>
 
 <body>
-    <main class="contenedor">
+    <main class="contenedor" id="inicio-asignaciones">
 
         <a
             href="../../principal/panel-docente/panel-docente.html"
@@ -44,9 +44,9 @@
             </div>
         </header>
 
-        <section class="tarjeta-seccion" id="seccion-nueva-asignacion">
+        <details class="tarjeta-seccion" id="seccion-nueva-asignacion">
 
-            <div class="seccion-encabezado">
+            <summary class="seccion-encabezado">
                 <div>
                     <span class="numero-seccion">01</span>
                     <h2>Nueva asignación</h2>
@@ -55,7 +55,7 @@
                     </p>
                 </div>
 
-            </div>
+            </summary>
 
             
             <div class="separador"></div>
@@ -213,7 +213,7 @@
                 hidden
             ></div>
 
-        </section>
+        </details>
 
         <div id="modal-integrantes-asignacion" class="modal-integrantes" hidden>
             <div class="modal-integrantes-contenido" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-integrantes">
@@ -227,9 +227,9 @@
                 </div>
             </div>
         </div>
-        <section class="tarjeta-seccion" id="seccion-historial">
+        <details class="tarjeta-seccion" id="seccion-historial">
 
-            <div class="seccion-encabezado">
+            <summary class="seccion-encabezado">
                 <div>
                     <span class="numero-seccion">02</span>
                     <h2>Historial de asignaciones</h2>
@@ -237,16 +237,7 @@
                         Consulta las asignaciones realizadas y su estado actual.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    id="boton-toggle-historial"
-                    class="boton-secundario"
-                    aria-expanded="true"
-                    aria-controls="contenido-historial"
-                >
-                    Ocultar historial
-                </button>
-            </div>
+            </summary>
 
             <div id="contenido-historial">
             <div class="separador"></div>
@@ -344,7 +335,13 @@
 
                     </div>
 
-        </section>
+        </details>
+
+
+        <a href="#inicio-asignaciones" class="boton-volver-arriba">
+            <span aria-hidden="true">↑</span>
+            Volver arriba
+        </a>
 
     </main>
 

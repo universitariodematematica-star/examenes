@@ -9,7 +9,7 @@
 </head>
 <body>
 
-    <main class="contenedor-administracion">
+    <main id="inicio-administracion" class="contenedor-administracion">
 
         <header class="encabezado-administracion">
             <div>
@@ -34,8 +34,8 @@
             </p>
         </section>
 
-        <section class="bloque-administracion">
-            <h3>Seleccionar examen</h3>
+        <details class="bloque-administracion">
+            <summary><h3>Seleccionar examen</h3></summary>
 
             <div class="grupo-selectores">
                 <div class="campo">
@@ -59,7 +59,7 @@
                 role="status"
                 aria-live="polite"
             ></p>
-        </section>
+        </details>
 
         <section id="detalle-examen" class="bloque-administracion" hidden>
 
@@ -73,8 +73,7 @@
                 <span id="estado-examen-detalle" class="estado-examen"></span>
             </div>
 
-            <section class="seccion-detalle">
-                <h3>Duración del examen</h3>
+            <details class="seccion-detalle"><summary><h3>Duración del examen</h3></summary>
 
                 <div class="rejilla-informacion">
                     
@@ -88,10 +87,9 @@
                         <strong id="duracion-detalle">—</strong>
                     </div>
                 </div>
-            </section>
+            </details>
 
-            <section class="seccion-detalle">
-                <h3>Presentación del examen</h3>
+            <details class="seccion-detalle"><summary><h3>Presentación del examen</h3></summary>
 
                 <div class="rejilla-informacion">
                     <div class="dato-informacion">
@@ -114,10 +112,9 @@
                         <strong id="modalidad-seleccion-detalle">—</strong>
                     </div>
                 </div>
-            </section>
+            </details>
 
-            <section class="seccion-detalle">
-                <h3>Batería de preguntas</h3>
+            <details class="seccion-detalle"><summary><h3>Batería de preguntas</h3></summary>
 
                 <p class="descripcion-bateria">
                     Total de preguntas activas disponibles en el banco de este examen,
@@ -174,10 +171,9 @@
 
                     <p id="estado-bateria" class="mensaje-estado" role="status" aria-live="polite"></p>
                 </div>
-            </section>
+            </details>
 
-            <section class="seccion-detalle">
-                <h3>Calificación</h3>
+            <details class="seccion-detalle"><summary><h3>Calificación</h3></summary>
 
                 <div class="rejilla-informacion">
                     <div class="dato-informacion">
@@ -190,20 +186,18 @@
                         <strong id="modalidad-puntuacion-detalle">—</strong>
                     </div>
                 </div>
-            </section>
+            </details>
 
-            <section class="seccion-detalle">
-                <h3>Todas las propiedades del examen</h3>
+            <details class="seccion-detalle"><summary><h3>Todas las propiedades del examen</h3></summary>
                 <p class="descripcion-bateria">
                     Relación completa de atributos y valores registrados para el examen seleccionado.
                 </p>
                 <div id="todas-propiedades-examen" class="rejilla-propiedades"></div>
-            </section>
+            </details>
 
-            <section class="seccion-detalle">
-                <div class="cabecera-seccion-colapsable">
-                    <h3>Preguntas, opciones y respuestas correctas</h3>
-                    <div class="controles-colapsable">
+            <details class="seccion-detalle">
+                <summary><h3>Preguntas, opciones y respuestas correctas</h3></summary>
+                <div class="controles-colapsable">
                         <button
                             type="button"
                             id="boton-alternar-banco-preguntas"
@@ -213,17 +207,16 @@
                         >
                             Contraer preguntas
                         </button>
-                    </div>
                 </div>
 
                 <div id="cuerpo-banco-preguntas" class="cuerpo-colapsable">
                     <p id="estado-preguntas-detalle" class="mensaje-estado" role="status" aria-live="polite"></p>
                     <div id="lista-preguntas-examen" class="lista-preguntas"></div>
                 </div>
-            </section>
+            </details>
 
-            <section class="seccion-acciones">
-                <h3>Opciones de administración</h3>
+            <details class="seccion-acciones">
+                <summary><h3>Opciones de administración</h3></summary>
 
                 <p>
                     Para modificar los parámetros del examen,
@@ -237,7 +230,7 @@
                 >
                     Editar configuración
                 </a>
-            </section>
+            </details>
 
         </section>
 
@@ -247,6 +240,8 @@
             role="status"
             aria-live="polite"
         ></p>
+
+        <a class="boton-volver-arriba" href="#inicio-administracion">Volver arriba</a>
 
         <footer class="pie-administracion">
             Administración de Exámenes · Administración docente
