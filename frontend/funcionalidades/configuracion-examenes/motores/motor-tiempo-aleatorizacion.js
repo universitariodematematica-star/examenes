@@ -111,6 +111,9 @@
             }
 
             mostrarEstadoDisponibilidad("Guardado");
+            document.dispatchEvent(new CustomEvent("examen-configuracion-guardada", {
+                detail: { campoEstudioId, examenId }
+            }));
 
         } catch (error) {
             console.error("Error al guardar la disponibilidad:", error);
@@ -159,6 +162,9 @@
             }
 
             mostrarEstadoAleatorizacion("Guardado");
+            document.dispatchEvent(new CustomEvent("examen-configuracion-guardada", {
+                detail: { campoEstudioId, examenId }
+            }));
 
         } catch (error) {
             console.error("Error al guardar la aleatorización:", error);
