@@ -376,10 +376,6 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
             }
 
             const cantidadNuevas = preguntas.filter(item => !item.id).length;
-            if (preguntasExistentes.size + cantidadNuevas + 1 > 500) {
-                return { limiteTransaccion: true };
-            }
-
             const datosExamen = examenSnapshot.data();
             const contenidoFinal = typeof contenidoPreguntasOriginal === "string"
                 ? contenidoPreguntasOriginal
@@ -418,6 +414,10 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                 preguntasCambiaron;
 
             if (huboCambio) {
+                if (preguntasExistentes.size + cantidadNuevas + 1 > 500) {
+                    return { limiteTransaccion: true };
+                }
+
                 for (const [id, documento] of preguntasExistentes) {
                     if (!idsConservados.has(id)) {
                         transaction.update(documento.ref, { estado: "inactiva" });
