@@ -380,6 +380,10 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                 return { limiteTransaccion: true };
             }
 
+            const datosExamen = examenSnapshot.data();
+            const contenidoFinal = typeof contenidoPreguntasOriginal === "string"
+                ? contenidoPreguntasOriginal
+                : "";
             const idsConservados = new Set(idsRecibidos);
             const preguntasGuardadas = preguntas.map((item, indice) => ({
                 id: referenciasNuevas[indice].id,
@@ -388,38 +392,66 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
                 pregunta: item.pregunta
             }));
 
-            for (const [id, documento] of preguntasExistentes) {
-                if (!idsConservados.has(id)) {
-                    transaction.update(documento.ref, { estado: "inactiva" });
+            const preguntasCambiaron =
+                cantidadNuevas > 0 ||
+                preguntasExistentes.size !== idsRecibidos.length ||
+                preguntasGuardadas.some((item, indice) => {
+                    const documento = preguntasExistentes.get(item.id);
+
+                    if (!documento) {
+                        return true;
+                    }
+
+                    const datosActuales = documento.data();
+
+                    return (
+                        datosActuales.numeroOriginal !== item.numeroOriginal ||
+                        datosActuales.tipo !== item.tipo ||
+                        !isDeepStrictEqual(datosActuales.pregunta, item.pregunta)
+                    );
+                });
+
+            const huboCambio =
+                (datosExamen.nombre || "") !== nombre.trim() ||
+                (datosExamen.descripcion || "") !== descripcion.trim() ||
+                (datosExamen.contenidoPreguntasOriginal || "") !== contenidoFinal ||
+                preguntasCambiaron;
+
+            if (huboCambio) {
+                for (const [id, documento] of preguntasExistentes) {
+                    if (!idsConservados.has(id)) {
+                        transaction.update(documento.ref, { estado: "inactiva" });
+                    }
                 }
+
+                preguntasGuardadas.forEach((item, indice) => {
+                    const datosPregunta = {
+                        numeroOriginal: item.numeroOriginal,
+                        tipo: item.tipo,
+                        pregunta: item.pregunta,
+                        estado: "activa"
+                    };
+
+                    if (preguntas[indice].id) {
+                        transaction.update(referenciasNuevas[indice], datosPregunta);
+                    } else {
+                        transaction.create(referenciasNuevas[indice], datosPregunta);
+                    }
+                });
+
+                transaction.update(examenRef, {
+                    nombre: nombre.trim(),
+                    descripcion: descripcion.trim(),
+                    contenidoPreguntasOriginal: contenidoFinal,
+                    estado: "borrador"
+                });
             }
 
-            preguntasGuardadas.forEach((item, indice) => {
-                const datosPregunta = {
-                    numeroOriginal: item.numeroOriginal,
-                    tipo: item.tipo,
-                    pregunta: item.pregunta,
-                    estado: "activa"
-                };
-
-                if (preguntas[indice].id) {
-                    transaction.update(referenciasNuevas[indice], datosPregunta);
-                } else {
-                    transaction.create(referenciasNuevas[indice], datosPregunta);
-                }
-            });
-
-            transaction.update(examenRef, {
-                nombre: nombre.trim(),
-                descripcion: descripcion.trim(),
-                contenidoPreguntasOriginal: typeof contenidoPreguntasOriginal === "string"
-                    ? contenidoPreguntasOriginal
-                    : "",
-                estado: "borrador"
-            });
-
             return {
-                actualizado: true,
+                cambioExamen: huboCambio,
+                estado: huboCambio
+                    ? "borrador"
+                    : (datosExamen.estado || "borrador"),
                 preguntas: preguntasGuardadas
             };
         });
@@ -449,8 +481,11 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDoce
         }
 
         return res.status(200).json({
-            estado: "borrador",
-            mensaje: "El examen y sus preguntas se actualizaron correctamente. El examen volvió a estado borrador.",
+            estado: resultado.estado,
+            cambioExamen: resultado.cambioExamen,
+            mensaje: resultado.cambioExamen
+                ? "El examen y sus preguntas se actualizaron correctamente. El examen quedó en estado borrador."
+                : "No se detectaron cambios en el examen.",
             totalPreguntas: resultado.preguntas.length,
             preguntas: resultado.preguntas
         });
