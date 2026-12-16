@@ -4,8 +4,48 @@ const { app } = require("../firebase-admin");
 const verificarDocente = require("../middleware/verificar-docente");
 const { validarConfiguracionPublicacion } = require("../utils/motor-validacion-publicacion");
 
+const { isDeepStrictEqual } = require("node:util");
+
 const router = express.Router();
 const db = getFirestore(app);
+
+function obtenerValorConfiguracion(datos, ruta) {
+    return ruta.split(".").reduce((valor, segmento) =>
+        valor && typeof valor === "object" ? valor[segmento] : undefined,
+    datos);
+}
+
+async function actualizarConfiguracionExamen(examenRef, actualizaciones) {
+    return await db.runTransaction(async (transaction) => {
+        const examenSnapshot = await transaction.get(examenRef);
+
+        if (!examenSnapshot.exists) {
+            return null;
+        }
+
+        const datosExamen = examenSnapshot.data();
+        const huboCambio = Object.entries(actualizaciones).some(
+            ([ruta, valor]) => !isDeepStrictEqual(
+                obtenerValorConfiguracion(datosExamen, ruta),
+                valor
+            )
+        );
+
+        if (huboCambio) {
+            transaction.update(examenRef, {
+                ...actualizaciones,
+                estado: "borrador"
+            });
+        }
+
+        return {
+            estado: huboCambio
+                ? "borrador"
+                : (datosExamen.estado || "borrador"),
+            cambioConfiguracion: huboCambio
+        };
+    });
+}
 
 router.get("/campos-estudio", verificarDocente, async (req, res) => {
     try {
@@ -627,14 +667,20 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion",
             });
         }
 
-        await examenRef.update({
-            "configuracion.duracionMinutos": duracionMinutos,
-            estado: "borrador"
-        });
+        const resultadoGuardado = await actualizarConfiguracionExamen(
+            examenRef,
+            { "configuracion.duracionMinutos": duracionMinutos }
+        );
+
+        if (!resultadoGuardado) {
+            return res.status(404).json({
+                error: "El examen seleccionado ya no existe."
+            });
+        }
 
         return res.status(200).json({
-            estado: "actualizado",
-            mensaje: "La disponibilidad del examen se guardÃ³ correctamente."
+            ...resultadoGuardado,
+            mensaje: "La duración del examen se guardó correctamente."
         });
     } catch (error) {
         console.error("Error al guardar la disponibilidad del examen:", error.message);
@@ -680,15 +726,23 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/a
             });
         }
 
-        await examenRef.update({
-            "configuracion.aleatorizarPreguntas": aleatorizarPreguntas,
-            "configuracion.aleatorizarRespuestas": aleatorizarRespuestas,
-            estado: "borrador"
-        });
+        const resultadoGuardado = await actualizarConfiguracionExamen(
+            examenRef,
+            {
+                "configuracion.aleatorizarPreguntas": aleatorizarPreguntas,
+                "configuracion.aleatorizarRespuestas": aleatorizarRespuestas
+            }
+        );
+
+        if (!resultadoGuardado) {
+            return res.status(404).json({
+                error: "El examen seleccionado ya no existe."
+            });
+        }
 
         return res.status(200).json({
-            estado: "actualizado",
-            mensaje: "Las opciones de aleatorizaciÃ³n se guardaron correctamente."
+            ...resultadoGuardado,
+            mensaje: "Las opciones de aleatorización se guardaron correctamente."
         });
     } catch (error) {
         console.error("Error al guardar la aleatorizaciÃ³n del examen:", error.message);
@@ -821,14 +875,20 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/p
             }
         }
 
-        await examenRef.update({
-            "configuracion.puntuacion": puntuacion,
-            estado: "borrador"
-        });
+        const resultadoGuardado = await actualizarConfiguracionExamen(
+            examenRef,
+            { "configuracion.puntuacion": puntuacion }
+        );
+
+        if (!resultadoGuardado) {
+            return res.status(404).json({
+                error: "El examen seleccionado ya no existe."
+            });
+        }
 
         return res.status(200).json({
-            estado: "actualizado",
-            mensaje: "La puntuacion del examen se guardo correctamente.",
+            ...resultadoGuardado,
+            mensaje: "La puntuación del examen se guardó correctamente.",
             puntuacion
         });
     } catch (error) {
@@ -1033,14 +1093,20 @@ router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId/configuracion/s
             }
         }
 
-        await examenRef.update({
-            "configuracion.seleccionPreguntas": seleccionPreguntas,
-            estado: "borrador"
-        });
+        const resultadoGuardado = await actualizarConfiguracionExamen(
+            examenRef,
+            { "configuracion.seleccionPreguntas": seleccionPreguntas }
+        );
+
+        if (!resultadoGuardado) {
+            return res.status(404).json({
+                error: "El examen seleccionado ya no existe."
+            });
+        }
 
         return res.status(200).json({
-            estado: "actualizado",
-            mensaje: "La seleccion de preguntas se guardo correctamente.",
+            ...resultadoGuardado,
+            mensaje: "La selección de preguntas se guardó correctamente.",
             seleccionPreguntas
         });
 
