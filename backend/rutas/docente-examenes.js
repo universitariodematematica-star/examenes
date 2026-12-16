@@ -100,7 +100,8 @@ router.post("/", verificarDocente, async (req, res) => {
         nombre,
         descripcion = "",
         campoEstudioId,
-        preguntas
+        preguntas,
+        contenidoPreguntasOriginal = ""
     } = req.body || {};
 
     if (typeof campoEstudioId !== "string" || !campoEstudioId.trim()) {
@@ -166,6 +167,9 @@ router.post("/", verificarDocente, async (req, res) => {
         await examenRef.create({
             nombre: nombre.trim(),
             descripcion: descripcion.trim(),
+            contenidoPreguntasOriginal: typeof contenidoPreguntasOriginal === "string"
+                ? contenidoPreguntasOriginal
+                : "",
             campoEstudioId: campoRef.id,
             estado: "borrador",
             creadoPor: req.usuario.uid,
@@ -226,6 +230,199 @@ router.post("/", verificarDocente, async (req, res) => {
 });
 
 
+
+router.patch("/campos-estudio/:campoEstudioId/examenes/:examenId", verificarDocente, async (req, res) => {
+    const { campoEstudioId, examenId } = req.params;
+    const {
+        nombre,
+        descripcion = "",
+        campoEstudioOrigenId,
+        preguntas,
+        contenidoPreguntasOriginal = ""
+    } = req.body || {};
+
+    if (typeof nombre !== "string" || !nombre.trim()) {
+        return res.status(400).json({
+            error: "El nombre del examen es obligatorio."
+        });
+    }
+
+    if (typeof descripcion !== "string") {
+        return res.status(400).json({
+            error: "La descripción del examen no es válida."
+        });
+    }
+
+    if (
+        campoEstudioOrigenId !== undefined &&
+        campoEstudioOrigenId !== campoEstudioId
+    ) {
+        return res.status(400).json({
+            error: "No se puede cambiar el examen de campo de estudio durante su edición."
+        });
+    }
+
+    if (!Array.isArray(preguntas) || preguntas.length === 0) {
+        return res.status(400).json({
+            error: "El examen debe contener al menos una pregunta."
+        });
+    }
+
+    const preguntasValidas = preguntas.every((item) =>
+        item &&
+        Number.isInteger(item.numeroOriginal) &&
+        item.numeroOriginal > 0 &&
+        typeof item.tipo === "string" &&
+        item.tipo.trim() !== "" &&
+        item.pregunta &&
+        typeof item.pregunta === "object" &&
+        !Array.isArray(item.pregunta) &&
+        (item.id === undefined || (
+            typeof item.id === "string" &&
+            item.id.trim() !== "" &&
+            item.id === item.id.trim() &&
+            !item.id.includes("/")
+        ))
+    );
+
+    if (!preguntasValidas) {
+        return res.status(400).json({
+            error: "Una o más preguntas tienen una estructura o identificador inválido."
+        });
+    }
+
+    const idsRecibidos = preguntas
+        .filter(item => item.id !== undefined)
+        .map(item => item.id);
+
+    if (new Set(idsRecibidos).size !== idsRecibidos.length) {
+        return res.status(400).json({
+            error: "La lista contiene identificadores de preguntas repetidos."
+        });
+    }
+
+    try {
+        const campoRef = db.collection("campos_estudio").doc(campoEstudioId);
+        const examenRef = campoRef.collection("examenes").doc(examenId);
+        const coleccionPreguntas = examenRef.collection("preguntas");
+
+        const referenciasNuevas = preguntas.map(item =>
+            item.id ? coleccionPreguntas.doc(item.id) : coleccionPreguntas.doc()
+        );
+
+        const resultado = await db.runTransaction(async (transaction) => {
+            const campoSnapshot = await transaction.get(campoRef);
+
+            if (!campoSnapshot.exists) {
+                return { noEncontrado: "campo" };
+            }
+
+            const examenSnapshot = await transaction.get(examenRef);
+
+            if (!examenSnapshot.exists) {
+                return { noEncontrado: "examen" };
+            }
+
+            const preguntasSnapshot = await transaction.get(
+                coleccionPreguntas.where("estado", "==", "activa")
+            );
+
+            const preguntasExistentes = new Map(
+                preguntasSnapshot.docs.map(documento => [documento.id, documento])
+            );
+
+            if (idsRecibidos.some(id => !preguntasExistentes.has(id))) {
+                return { identificadorInvalido: true };
+            }
+
+            const cantidadNuevas = preguntas.filter(item => !item.id).length;
+            if (preguntasExistentes.size + cantidadNuevas + 1 > 500) {
+                return { limiteTransaccion: true };
+            }
+
+            const idsConservados = new Set(idsRecibidos);
+            const preguntasGuardadas = preguntas.map((item, indice) => ({
+                id: referenciasNuevas[indice].id,
+                numeroOriginal: item.numeroOriginal,
+                tipo: item.tipo,
+                pregunta: item.pregunta
+            }));
+
+            for (const [id, documento] of preguntasExistentes) {
+                if (!idsConservados.has(id)) {
+                    transaction.update(documento.ref, { estado: "inactiva" });
+                }
+            }
+
+            preguntasGuardadas.forEach((item, indice) => {
+                const datosPregunta = {
+                    numeroOriginal: item.numeroOriginal,
+                    tipo: item.tipo,
+                    pregunta: item.pregunta,
+                    estado: "activa"
+                };
+
+                if (preguntas[indice].id) {
+                    transaction.update(referenciasNuevas[indice], datosPregunta);
+                } else {
+                    transaction.create(referenciasNuevas[indice], datosPregunta);
+                }
+            });
+
+            transaction.update(examenRef, {
+                nombre: nombre.trim(),
+                descripcion: descripcion.trim(),
+                contenidoPreguntasOriginal: typeof contenidoPreguntasOriginal === "string"
+                    ? contenidoPreguntasOriginal
+                    : "",
+                estado: "borrador"
+            });
+
+            return {
+                actualizado: true,
+                preguntas: preguntasGuardadas
+            };
+        });
+
+        if (resultado.noEncontrado === "campo") {
+            return res.status(404).json({
+                error: "El campo de estudio seleccionado no existe."
+            });
+        }
+
+        if (resultado.noEncontrado === "examen") {
+            return res.status(404).json({
+                error: "El examen seleccionado no existe en este campo de estudio."
+            });
+        }
+
+        if (resultado.identificadorInvalido) {
+            return res.status(400).json({
+                error: "Una pregunta enviada ya no existe o no está activa en este examen. Recarga el examen antes de actualizarlo."
+            });
+        }
+
+        if (resultado.limiteTransaccion) {
+            return res.status(400).json({
+                error: "El examen supera el límite de preguntas que pueden actualizarse en una sola operación segura."
+            });
+        }
+
+        return res.status(200).json({
+            estado: "borrador",
+            mensaje: "El examen y sus preguntas se actualizaron correctamente. El examen volvió a estado borrador.",
+            totalPreguntas: resultado.preguntas.length,
+            preguntas: resultado.preguntas
+        });
+    } catch (error) {
+        console.error("Error al actualizar el examen y sus preguntas:", error.message);
+
+        return res.status(500).json({
+            error: "No se pudo actualizar el examen. No se confirmó la operación."
+        });
+    }
+});
+
 router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/preguntas", verificarDocente, async (req, res) => {
     const { campoEstudioId, examenId } = req.params;
 
@@ -263,7 +460,15 @@ router.get("/campos-estudio/:campoEstudioId/examenes/:examenId/preguntas", verif
             };
         }).sort((a, b) => a.numeroOriginal - b.numeroOriginal);
 
+        const datosExamen = examenSnapshot.data();
+
         return res.status(200).json({
+            nombre: datosExamen.nombre || "",
+            descripcion: datosExamen.descripcion || "",
+            contenidoPreguntasOriginal: typeof datosExamen.contenidoPreguntasOriginal === "string"
+                ? datosExamen.contenidoPreguntasOriginal
+                : "",
+            estado: datosExamen.estado || "borrador",
             totalPreguntas: preguntas.length,
             preguntas
         });
