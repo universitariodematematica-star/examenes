@@ -62,7 +62,7 @@
     ].forEach((elemento) => {
         elemento.addEventListener("change", () => {
             mostrarEstadoAleatorizacion("Cambios sin guardar");
-            alDetectarCambio?.("duracion", "Duración por intento");
+            alDetectarCambio?.("aleatorizacion", "Aleatorización de preguntas y respuestas");
         });
     });
 
