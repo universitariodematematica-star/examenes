@@ -752,24 +752,26 @@ html {
 }
 
 .seccion > .titulo-seccion::after {
-    content: "⌄";
+    content: "+";
     display: flex;
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     margin-left: auto;
     border-radius: 50%;
-    background: #f0f8f5;
-    color: #087F70;
-    font-size: 22px;
+    background: #5c1d53;
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: bold;
     line-height: 1;
-    transition: transform 0.2s ease;
+    box-shadow: 0 2px 7px rgba(92, 29, 83, 0.22);
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.seccion:not([open]) > .titulo-seccion::after {
-    transform: rotate(-90deg);
+.seccion[open] > .titulo-seccion::after {
+    content: "−";
 }
 
 .seccion > .titulo-seccion:focus-visible {
