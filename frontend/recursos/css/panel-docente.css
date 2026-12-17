@@ -181,7 +181,7 @@ body {
 
 /* Tarjeta de exámenes combinados: funcionalidad en construcción */
 .tarjeta-herramienta.tarjeta-en-construccion {
-    background: linear-gradient(110deg, #00AE9D 0%, #858D96 100%);
+    background: linear-gradient(110deg, #9A7800 0%, #171717 100%);
     cursor: default;
 }
 
@@ -203,8 +203,8 @@ body {
     padding: 8px 13px;
     border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 8px;
-    background: rgba(70, 78, 86, 0.28);
-    color: #FFFFFF;
+    background: #F2C500;
+    color: #171717;
     font-size: 13px;
     font-weight: bold;
 }
