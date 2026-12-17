@@ -48,10 +48,6 @@ function validarEstudiante(datos, fila) {
         errores.push("Los nombres o apellidos superan los 80 caracteres.");
     }
 
-    if (datos.cedula.length < 6 || datos.cedula.length > 30) {
-        errores.push("La cédula debe tener entre 6 y 30 caracteres.");
-    }
-
     if (
         datos.correoElectronico.length > 254 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correoElectronico)
