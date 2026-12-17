@@ -4,7 +4,7 @@
 
 body {
     margin: 0;
-    padding: 35px 20px;
+    padding: 32px 20px 48px;
     background: #f4f5f7;
     color: #30323a;
     font-family: Arial, Helvetica, sans-serif;
@@ -12,7 +12,7 @@ body {
 
 .contenedor-combinados {
     width: 100%;
-    max-width: 1050px;
+    max-width: 1180px;
     margin: 0 auto;
 }
 
@@ -21,8 +21,8 @@ body {
     align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 42px;
-    padding-bottom: 24px;
+    margin-bottom: 25px;
+    padding-bottom: 22px;
     border-bottom: 1px solid #e5e0e6;
 }
 
@@ -34,17 +34,17 @@ body {
 }
 
 .encabezado-combinados h1 {
-    margin: 10px 0;
+    margin: 9px 0;
     color: #5c1d53;
-    font-size: 30px;
+    font-size: 29px;
 }
 
 .subtitulo-combinados {
     max-width: 650px;
     margin: 0;
     color: #777984;
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .btn-volver-panel {
@@ -53,7 +53,7 @@ body {
     border: 1px solid #d8d5dc;
     border-radius: 8px;
     color: #5c1d53;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
     text-decoration: none;
     transition: background 0.2s ease, transform 0.2s ease;
@@ -64,66 +64,510 @@ body {
     transform: translateY(-2px);
 }
 
-.estado-construccion {
-    max-width: 760px;
-    margin: 55px auto;
-    padding: 42px;
-    border: 1px solid #e7e2d9;
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 8px 28px rgba(30, 20, 40, 0.06);
-}
-
-.insignia-estado {
-    display: inline-block;
-    padding: 8px 13px;
+.aviso-maqueta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 0 30px;
+    padding: 11px 14px;
+    border: 1px solid #eadca8;
     border-radius: 8px;
-    background: #F2C500;
-    color: #171717;
-    font-size: 12px;
+    background: #fff9df;
+    color: #705b12;
+    font-size: 11px;
     font-weight: bold;
-    letter-spacing: 0.4px;
+    letter-spacing: .45px;
 }
 
-.estado-construccion h2 {
-    margin: 24px 0 12px;
+.punto-aviso,
+.punto-verde {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #d4a900;
+}
+
+.aviso-secundario {
+    color: #82764e;
+    font-size: 11px;
+    font-weight: normal;
+    letter-spacing: 0;
+}
+
+.introduccion-construccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.introduccion-construccion h2 {
+    margin: 0 0 7px;
     color: #39323a;
-    font-size: 25px;
+    font-size: 21px;
 }
 
-.estado-construccion p {
-    color: #686a73;
-    font-size: 15px;
-    line-height: 1.7;
-}
-
-.estado-construccion .nota-estado {
-    margin-top: 24px;
-    padding-top: 18px;
-    border-top: 1px solid #ece9ed;
-    color: #85818a;
+.introduccion-construccion p {
+    margin: 0;
+    color: #777984;
     font-size: 13px;
+    line-height: 1.5;
 }
 
-@media (max-width: 650px) {
+.paso-indicador {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: #e9f4f1;
+    color: #167c6c;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: .5px;
+}
+
+.rejilla-construccion {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.panel-seleccion,
+.panel-resumen,
+.panel-configuracion {
+    border: 1px solid #e6e4e9;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(30, 20, 40, .035);
+}
+
+.panel-seleccion {
+    padding: 22px;
+}
+
+.cabecera-panel-seleccion {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.cabecera-panel-seleccion h3,
+.panel-resumen h3,
+.panel-configuracion h3 {
+    margin: 0 0 7px;
+    color: #443846;
+    font-size: 16px;
+}
+
+.cabecera-panel-seleccion p {
+    max-width: 570px;
+    margin: 0;
+    color: #777984;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.contador-campos {
+    flex-shrink: 0;
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: #f1f2f4;
+    color: #6f7078;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.lista-campos {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.campo-desplegable {
+    overflow: hidden;
+    border: 1px solid #e8e6eb;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.campo-desplegable[open] {
+    border-color: #cfe2dd;
+}
+
+.campo-desplegable summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 11px 14px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.campo-desplegable summary::-webkit-details-marker {
+    display: none;
+}
+
+.icono-campo {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.icono-matematicas {
+    background: #e9f4f1;
+    color: #168675;
+}
+
+.icono-fisica {
+    background: #edf0fb;
+    color: #5367a5;
+}
+
+.icono-quimica {
+    background: #f8eef5;
+    color: #99517f;
+}
+
+.nombre-campo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    color: #403843;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.nombre-campo small {
+    color: #898791;
+    font-size: 10px;
+    font-weight: normal;
+}
+
+.flecha-campo {
+    width: 9px;
+    height: 9px;
+    margin-right: 3px;
+    border-right: 2px solid #85818a;
+    border-bottom: 2px solid #85818a;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform .18s ease;
+}
+
+.campo-desplegable[open] .flecha-campo {
+    transform: rotate(225deg) translate(-2px, -1px);
+}
+
+.lista-examenes {
+    padding: 2px 14px 10px 64px;
+    border-top: 1px solid #edf0ef;
+}
+
+.opcion-examen {
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    border-bottom: 1px solid #f0eff2;
+    color: #4b4750;
+    font-size: 12px;
+}
+
+.opcion-examen:last-child {
+    border-bottom: 0;
+}
+
+.casilla-estatica {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #b8b6bf;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.opcion-examen small {
+    color: #9a98a1;
+    font-size: 10px;
+}
+
+.nota-seleccion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 17px;
+    padding: 12px 13px;
+    border-radius: 8px;
+    background: #f5f8f7;
+}
+
+.icono-informacion {
+    display: grid;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    place-items: center;
+    border: 1px solid #79a99e;
+    border-radius: 50%;
+    color: #397d70;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.nota-seleccion p {
+    margin: 0;
+    color: #66736f;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.columna-resumen {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel-resumen,
+.panel-configuracion {
+    padding: 19px;
+}
+
+.titulo-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.icono-resumen {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border-radius: 8px;
+    background: #e9f4f1;
+    color: #168675;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.estado-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 13px 0 17px;
+    padding: 17px 10px;
+    border: 1px dashed #dedce3;
+    border-radius: 9px;
+    background: #fbfbfc;
+    text-align: center;
+}
+
+.cero-seleccion {
+    color: #5c1d53;
+    font-size: 31px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.estado-vacio strong {
+    margin-top: 5px;
+    color: #4c4650;
+    font-size: 11px;
+}
+
+.estado-vacio p {
+    margin: 6px 0 0;
+    color: #96939d;
+    font-size: 10px;
+}
+
+.dato-resumen {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0eff2;
+    color: #77747e;
+    font-size: 11px;
+}
+
+.dato-resumen strong {
+    color: #48424b;
+    font-size: 12px;
+}
+
+.ayuda-resumen {
+    margin: 12px 0 0;
+    color: #96939d;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.panel-configuracion h3 {
+    margin-bottom: 6px;
+}
+
+.texto-configuracion {
+    margin: 0 0 16px;
+    color: #8b8892;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.campo-configuracion {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 13px;
+    color: #5c5660;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.campo-simulacion {
+    display: block;
+    padding: 11px 12px;
+    border: 1px solid #e7e5ea;
+    border-radius: 7px;
+    background: #fafafa;
+    color: #aaa7b0;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.campo-corto {
+    max-width: 150px;
+}
+
+.etiqueta-aleatorizacion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 17px;
+    color: #4e6e65;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.punto-verde {
+    background: #36a58d;
+}
+
+.nota-configuracion {
+    margin: 9px 0 0;
+    color: #92909a;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.pie-maqueta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 14px 2px;
+    border-top: 1px solid #e5e2e8;
+}
+
+.pie-maqueta span {
+    flex-shrink: 0;
+    color: #9a7800;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: .8px;
+}
+
+.pie-maqueta p {
+    margin: 0;
+    color: #8b8892;
+    font-size: 10px;
+}
+
+@media (max-width: 850px) {
+    .rejilla-construccion {
+        grid-template-columns: 1fr;
+    }
+
+    .columna-resumen {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}
+
+@media (max-width: 600px) {
     body {
-        padding: 25px 16px;
+        padding: 22px 13px 35px;
     }
 
     .encabezado-combinados {
         flex-direction: column;
+        gap: 16px;
     }
 
     .encabezado-combinados h1 {
         font-size: 25px;
     }
 
-    .estado-construccion {
-        margin: 32px auto;
-        padding: 26px 22px;
+    .introduccion-construccion {
+        align-items: flex-start;
     }
 
-    .estado-construccion h2 {
-        font-size: 21px;
+    .introduccion-construccion h2 {
+        font-size: 18px;
+    }
+
+    .paso-indicador {
+        font-size: 9px;
+    }
+
+    .panel-seleccion,
+    .panel-resumen,
+    .panel-configuracion {
+        padding: 15px;
+    }
+
+    .cabecera-panel-seleccion {
+        flex-direction: column;
+    }
+
+    .lista-examenes {
+        padding-left: 14px;
+    }
+
+    .opcion-examen {
+        grid-template-columns: 17px minmax(0, 1fr);
+        padding: 7px 0;
+    }
+
+    .opcion-examen small {
+        grid-column: 2;
+        margin-top: -5px;
+    }
+
+    .columna-resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .aviso-secundario {
+        flex-basis: 100%;
+        margin-left: 17px;
+    }
+
+    .pie-maqueta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
     }
 }
