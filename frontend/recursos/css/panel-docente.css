@@ -178,3 +178,34 @@ body {
 .tarjeta-herramienta[hidden] {
     display: none !important;
 }
+
+/* Tarjeta de exámenes combinados: funcionalidad en construcción */
+.tarjeta-herramienta.tarjeta-en-construccion {
+    background: linear-gradient(110deg, #00AE9D 0%, #858D96 100%);
+    cursor: default;
+}
+
+.tarjeta-herramienta.tarjeta-en-construccion:hover {
+    transform: none;
+    box-shadow: 0 3px 12px rgba(30, 20, 40, 0.03);
+}
+
+.tarjeta-en-construccion h3 {
+    color: #FFFFFF;
+}
+
+.tarjeta-en-construccion p {
+    color: #E6FFF9;
+}
+
+.estado-herramienta {
+    margin-top: auto;
+    padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 8px;
+    background: rgba(70, 78, 86, 0.28);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+}
+
