@@ -14,7 +14,7 @@
                 <span class="etiqueta-modulo">HERRAMIENTA DOCENTE · 10</span>
                 <h1>Exámenes combinados</h1>
                 <p class="subtitulo-combinados">
-                    Crea evaluaciones integradoras a partir de preguntas de distintos exámenes.
+                    Construye una evaluación integradora reuniendo preguntas de distintos exámenes.
                 </p>
             </div>
             <a href="../../principal/panel-docente/panel-docente.html" class="btn-volver-panel">
@@ -22,18 +22,159 @@
             </a>
         </header>
 
-        <section class="estado-construccion" aria-labelledby="titulo-estado">
-            <span class="insignia-estado">EN CONSTRUCCIÓN</span>
-            <h2 id="titulo-estado">Aquí construiremos tus exámenes combinados</h2>
-            <p>
-                Este será el espacio para seleccionar campos de estudio y exámenes,
-                reunir sus bancos de preguntas y preparar evaluaciones integradoras.
-            </p>
-            <p class="nota-estado">
-                Estamos preparando esta herramienta. Por ahora, sus funciones de
-                selección, configuración y generación todavía no están habilitadas.
-            </p>
+        <div class="aviso-maqueta">
+            <span class="punto-aviso"></span>
+            VISTA DE PROPUESTA · MAQUETA ESTÁTICA
+            <span class="aviso-secundario">Los datos son ilustrativos; todavía no se guarda ninguna configuración.</span>
+        </div>
+
+        <section class="introduccion-construccion">
+            <div>
+                <h2>Construye tu evaluación</h2>
+                <p>Primero selecciona los exámenes que aportarán preguntas al nuevo examen combinado.</p>
+            </div>
+            <span class="paso-indicador">PASO 1 DE 2</span>
         </section>
+
+        <div class="rejilla-construccion">
+            <section class="panel-seleccion" aria-labelledby="titulo-seleccion">
+                <div class="cabecera-panel-seleccion">
+                    <div>
+                        <h3 id="titulo-seleccion">1. Selección de exámenes</h3>
+                        <p>Abre cada campo de estudio y marca individualmente los exámenes que deseas combinar.</p>
+                    </div>
+                    <span class="contador-campos">3 campos de ejemplo</span>
+                </div>
+
+                <div class="lista-campos">
+                    <details class="campo-desplegable" open>
+                        <summary>
+                            <span class="icono-campo icono-matematicas">∑</span>
+                            <span class="nombre-campo">Matemáticas<small>4 exámenes disponibles</small></span>
+                            <span class="flecha-campo"></span>
+                        </summary>
+                        <div class="lista-examenes">
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Polinomios</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Trigonometría</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Ecuaciones de segundo grado</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Racionalización</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                        </div>
+                    </details>
+
+                    <details class="campo-desplegable">
+                        <summary>
+                            <span class="icono-campo icono-fisica">Φ</span>
+                            <span class="nombre-campo">Física<small>3 exámenes disponibles</small></span>
+                            <span class="flecha-campo"></span>
+                        </summary>
+                        <div class="lista-examenes">
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Cinemática</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Dinámica</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Trabajo y energía</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                        </div>
+                    </details>
+
+                    <details class="campo-desplegable">
+                        <summary>
+                            <span class="icono-campo icono-quimica">⚗</span>
+                            <span class="nombre-campo">Química<small>2 exámenes disponibles</small></span>
+                            <span class="flecha-campo"></span>
+                        </summary>
+                        <div class="lista-examenes">
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Enlace químico</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                            <label class="opcion-examen">
+                                <span class="casilla-estatica"></span>
+                                <span>Estequiometría</span>
+                                <small>Banco de preguntas</small>
+                            </label>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="nota-seleccion">
+                    <span class="icono-informacion">i</span>
+                    <p>Al seleccionar un examen, <strong>todas las preguntas de su banco</strong> quedarían disponibles para la selección aleatoria del examen combinado.</p>
+                </div>
+            </section>
+
+            <aside class="columna-resumen">
+                <section class="panel-resumen">
+                    <div class="titulo-resumen">
+                        <h3>Resumen de selección</h3>
+                        <span class="icono-resumen">✓</span>
+                    </div>
+                    <div class="estado-vacio">
+                        <span class="cero-seleccion">0</span>
+                        <strong>Exámenes seleccionados</strong>
+                        <p>Aún no has marcado ningún examen.</p>
+                    </div>
+                    <div class="dato-resumen">
+                        <span>Campos de estudio</span>
+                        <strong>0</strong>
+                    </div>
+                    <div class="dato-resumen">
+                        <span>Preguntas disponibles</span>
+                        <strong>—</strong>
+                    </div>
+                    <p class="ayuda-resumen">Aquí aparecerá el total de preguntas de los bancos seleccionados.</p>
+                </section>
+
+                <section class="panel-configuracion">
+                    <h3>2. Configuración del examen</h3>
+                    <p class="texto-configuracion">Esta sección se habilitará después de elegir los exámenes de origen.</p>
+                    <label class="campo-configuracion">
+                        Nombre del examen combinado
+                        <span class="campo-simulacion">Ej. Evaluación integradora</span>
+                    </label>
+                    <label class="campo-configuracion">
+                        Número de preguntas
+                        <span class="campo-simulacion campo-corto">Por definir</span>
+                    </label>
+                    <div class="etiqueta-aleatorizacion">
+                        <span class="punto-verde"></span>
+                        Selección aleatoria de preguntas
+                    </div>
+                    <p class="nota-configuracion">La distribución buscará evitar que se repitan siempre las mismas preguntas entre distintas generaciones.</p>
+                </section>
+            </aside>
+        </div>
+
+        <div class="pie-maqueta">
+            <span>DISEÑO PRELIMINAR</span>
+            <p>La selección, el conteo y la generación todavía no están conectados a los bancos reales.</p>
+        </div>
     </main>
 
     <script type="module" src="../../recursos/js/identificacion-docente.js"></script>
