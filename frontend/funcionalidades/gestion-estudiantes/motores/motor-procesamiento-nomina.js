@@ -99,13 +99,6 @@ async function leerNomina() {
 
         const celdaCedula = fila[2];
 
-        if (typeof celdaCedula === "number") {
-            errores.push(
-                `Fila ${numeroFila}: la cédula debe estar almacenada como texto.`
-            );
-            continue;
-        }
-
         const cedula = String(celdaCedula ?? "").trim();
 
         const correoElectronico = String(fila[3] ?? "")
@@ -137,13 +130,6 @@ async function leerNomina() {
 
         if (nombres.length > 80 || apellidos.length > 80) {
             errores.push(`Fila ${numeroFila}: nombres o apellidos demasiado largos.`);
-            continue;
-        }
-
-        if (cedula.length < 6 || cedula.length > 30) {
-            errores.push(
-                `Fila ${numeroFila}: la cédula debe tener entre 6 y 30 caracteres.`
-            );
             continue;
         }
 
