@@ -46,7 +46,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 app.use("/api/docente/examenes", docenteExamenesRouter);
 app.use("/api/publico/candidatos", candidatosRouter);
 app.use("/api/docente/candidatos", docenteCandidatosRouter);
