@@ -2642,8 +2642,8 @@ router.put(
                     };
                 }
 
-                // La gracia solo permite persistir respuestas ya capturadas
-                // antes del vencimiento; nunca habilita nuevas respuestas.
+                // La ventana técnica permite recibir respuestas pendientes hasta 15 segundos
+                // después del vencimiento; el frontend bloquea nuevas ediciones al expirar.
                 const fechaFin = convertirFecha(intento.fechaHoraFin);
                 const dentroGraciaSincronizacion =
                     evaluacion.estado === "vencido" &&
