@@ -29,6 +29,7 @@ let modalIncidenciaEntregaAbierto = false;
 const respuestas = new Map();
 const revisionesRespuestas = new Map();
 const respuestasPendientesEnvio = new Set();
+const identificadoresOperacionesPendientes = new Map();
 
 function generarUuidV4() {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -138,6 +139,7 @@ function guardarRespuesta(idPregunta, respuesta) {
     respuestas.set(idPregunta, respuesta);
     const revAnterior = revisionesRespuestas.get(idPregunta) || 0;
     revisionesRespuestas.set(idPregunta, revAnterior + 1);
+    identificadoresOperacionesPendientes.set(idPregunta, generarUuidV4());
     respuestasPendientesEnvio.add(idPregunta);
     actualizarResumen();
     actualizarcuadricula();
@@ -151,6 +153,25 @@ function guardarRespuesta(idPregunta, respuesta) {
         const promesa = sincronizarAlRecuperarConexion();
         if (promesa) void promesa.catch(() => {});
     }, 700);
+}
+
+async function fetchConTiempoLimite(url, opciones, tiempoLimiteMs = 4000) {
+    const controlador = new AbortController();
+    const temporizador = setTimeout(() => controlador.abort(), tiempoLimiteMs);
+
+    try {
+        return await fetch(url, {
+            ...opciones,
+            signal: controlador.signal
+        });
+    } catch (error) {
+        if (controlador.signal.aborted) {
+            throw new Error("La solicitud de sincronización excedió el tiempo de espera.");
+        }
+        throw error;
+    } finally {
+        clearTimeout(temporizador);
+    }
 }
 
 async function ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, token) {
@@ -170,14 +191,22 @@ async function ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, to
 
         for (let i = 0; i < pendientes.length; i += tamanoLote) {
             const loteIds = pendientes.slice(i, i + tamanoLote);
-            const operaciones = loteIds.map(preguntaId => ({
-                preguntaId,
-                revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
-                operacionId: generarUuidV4(),
-                respuesta: respuestas.get(preguntaId)
-            }));
+            const operaciones = loteIds.map(preguntaId => {
+                let operacionId = identificadoresOperacionesPendientes.get(preguntaId);
+                if (!operacionId) {
+                    operacionId = generarUuidV4();
+                    identificadoresOperacionesPendientes.set(preguntaId, operacionId);
+                }
 
-            const resPut = await fetch(urlRespuestas, {
+                return {
+                    preguntaId,
+                    revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
+                    operacionId,
+                    respuesta: respuestas.get(preguntaId)
+                };
+            });
+
+            const resPut = await fetchConTiempoLimite(urlRespuestas, {
                 method: "PUT",
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -208,11 +237,12 @@ async function ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, to
                     obsoletas.push(operacion.preguntaId);
                 } else if (revisionesRespuestas.get(operacion.preguntaId) === operacion.revisionCliente) {
                     respuestasPendientesEnvio.delete(operacion.preguntaId);
+                    identificadoresOperacionesPendientes.delete(operacion.preguntaId);
                 }
             }
 
             if (obsoletas.length > 0) {
-                const resGet = await fetch(urlRespuestas, {
+                const resGet = await fetchConTiempoLimite(urlRespuestas, {
                     method: "GET",
                     headers: { Authorization: `Bearer ${token}` }
                 });
@@ -225,7 +255,11 @@ async function ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, to
                 for (const preguntaId of obsoletas) {
                     const revisionServidor = Number(servidor.get(preguntaId)?.revisionCliente) || 0;
                     const revisionLocal = revisionesRespuestas.get(preguntaId) || 1;
-                    revisionesRespuestas.set(preguntaId, Math.max(revisionLocal, revisionServidor + 1));
+                    const nuevaRevision = Math.max(revisionLocal, revisionServidor + 1);
+                    if (nuevaRevision !== revisionLocal) {
+                        revisionesRespuestas.set(preguntaId, nuevaRevision);
+                        identificadoresOperacionesPendientes.set(preguntaId, generarUuidV4());
+                    }
                     respuestasPendientesEnvio.add(preguntaId);
                 }
             }
