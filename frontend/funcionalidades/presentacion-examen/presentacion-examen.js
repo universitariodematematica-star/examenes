@@ -1492,6 +1492,18 @@ function activarVigilanciaSalidaExamen() {
         });
     });
 
+    // Los navegadores pueden limitar los temporizadores en segundo plano.
+    // Al volver a la pestaña, renovar de inmediato el heartbeat y sincronizar
+    // cualquier respuesta pendiente, sin cerrar el intento al ocultarla.
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+
+        void renovarHeartbeat().finally(() => {
+            const promesa = sincronizarAlRecuperarConexion();
+            if (promesa) void promesa.catch(() => {});
+        });
+    });
+
     if (intervaloRespaldoSincronizacion !== null) {
         clearInterval(intervaloRespaldoSincronizacion);
     }
