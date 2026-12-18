@@ -160,10 +160,17 @@ async function fetchConTiempoLimite(url, opciones, tiempoLimiteMs = 4000) {
     const temporizador = setTimeout(() => controlador.abort(), tiempoLimiteMs);
 
     try {
-        return await fetch(url, {
+        const respuesta = await fetch(url, {
             ...opciones,
             signal: controlador.signal
         });
+        const contenido = await respuesta.text();
+
+        return {
+            ok: respuesta.ok,
+            status: respuesta.status,
+            json: async () => JSON.parse(contenido)
+        };
     } catch (error) {
         if (controlador.signal.aborted) {
             throw new Error("La solicitud de sincronización excedió el tiempo de espera.");
