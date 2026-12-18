@@ -25,6 +25,7 @@ let temporizadorDebounceSincronizacion = null;
 let intervaloRespaldoSincronizacion = null;
 let bloqueoEdicion = false;
 let modalIncidenciaEntregaAbierto = false;
+let falloSincronizacion = false;
 
 const respuestas = new Map();
 const revisionesRespuestas = new Map();
@@ -67,7 +68,8 @@ const elementos = {
     temporizador: document.querySelector(".timer-card strong"),
     mensajeTemporizador: document.querySelector(".timer-caption"),
     finalizar: document.getElementById("finish-button"),
-    volverPanel: document.getElementById("back-to-panel-button")
+    volverPanel: document.getElementById("back-to-panel-button"),
+    estadoGuardado: document.getElementById("save-status-text")
 };
 
 function normalizarTipo(tipo) {
@@ -133,14 +135,44 @@ function tieneRespuesta(valor) {
     return false;
 }
 
+function actualizarEstadoGuardado() {
+    const etiqueta = elementos.estadoGuardado;
+    if (!etiqueta) return;
+
+    const indicador = etiqueta.parentElement;
+    indicador.classList.remove("is-pending", "is-error", "is-offline");
+
+    if (respuestasPendientesEnvio.size === 0) {
+        etiqueta.textContent = "Respuestas guardadas";
+        return;
+    }
+
+    if (!navigator.onLine) {
+        indicador.classList.add("is-offline");
+        etiqueta.textContent = "Sin conexión · cambios pendientes";
+        return;
+    }
+
+    if (falloSincronizacion) {
+        indicador.classList.add("is-error");
+        etiqueta.textContent = "No se pudo confirmar el guardado";
+        return;
+    }
+
+    indicador.classList.add("is-pending");
+    etiqueta.textContent = "Guardando respuestas...";
+}
+
 function guardarRespuesta(idPregunta, respuesta) {
     if (bloqueoEdicion || intentoVencido || intentoEntregadoNormalmente) return;
 
+    falloSincronizacion = false;
     respuestas.set(idPregunta, respuesta);
     const revAnterior = revisionesRespuestas.get(idPregunta) || 0;
     revisionesRespuestas.set(idPregunta, revAnterior + 1);
     identificadoresOperacionesPendientes.set(idPregunta, generarUuidV4());
     respuestasPendientesEnvio.add(idPregunta);
+    actualizarEstadoGuardado();
     actualizarResumen();
     actualizarcuadricula();
 
@@ -279,6 +311,16 @@ function sincronizarRespuestasPendientes(cicloId, intentoId, token) {
 
     const promesa = ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, token);
     promesaSincronizacionAutomatica = promesa;
+    promesa.then(
+        () => {
+            falloSincronizacion = false;
+            actualizarEstadoGuardado();
+        },
+        () => {
+            falloSincronizacion = true;
+            actualizarEstadoGuardado();
+        }
+    );
     promesa.finally(() => {
         if (promesaSincronizacionAutomatica === promesa) {
             promesaSincronizacionAutomatica = null;
@@ -1355,6 +1397,7 @@ function activarVigilanciaSalidaExamen() {
     }
 
     window.addEventListener("offline", () => {
+        actualizarEstadoGuardado();
         if (intentoVencido || intentoEntregadoNormalmente) return;
 
         if (!fechaHoraPerdidaConexion) {
@@ -1363,6 +1406,8 @@ function activarVigilanciaSalidaExamen() {
     });
 
     window.addEventListener("online", () => {
+        falloSincronizacion = false;
+        actualizarEstadoGuardado();
         const promesa = sincronizarAlRecuperarConexion();
 
         if (promesa) {
