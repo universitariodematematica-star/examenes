@@ -137,3 +137,14 @@ test("la gracia rechaza fechas inválidas", () => {
         false
     );
 });
+
+test("rechaza revisiones nuevas inválidas antes de decidir una escritura", () => {
+    for (const revisionCliente of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+        const resultado = evaluarOperacionRespuesta(
+            registroGuardado,
+            { ...operacionOriginal, revisionCliente }
+        );
+
+        assert.match(resultado.error, /datos de versión inválidos/);
+    }
+});
