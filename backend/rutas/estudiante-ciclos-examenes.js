@@ -13,6 +13,10 @@ const { validarRespuestaEstructural } = require("../utils/motor-validacion-respu
 const { prepararPreguntaEstudiante } = require("../utils/motor-preparacion-pregunta-estudiante");
 const { convertirFecha } = require("../utils/motor-conversion-fechas");
 const { evaluarEstadoIntento } = require("../utils/motor-evaluacion-estado-intento");
+const {
+    evaluarOperacionRespuesta,
+    estaDentroGraciaSincronizacion
+} = require("../utils/motor-sincronizacion-respuestas");
 
 const router = express.Router();
 const db = getFirestore(app);
@@ -2642,16 +2646,23 @@ router.put(
                     };
                 }
 
-                const cierre = await cerrarIntentoEnTransaccion(
-                    transaccion,
-                    referenciaCiclo,
-                    referenciaIntento,
-                    ciclo,
-                    intento,
-                    ahora
-                );
+                // La ventana técnica permite recibir respuestas pendientes hasta 15 segundos
+                // después del vencimiento; el frontend bloquea nuevas ediciones al expirar.
+                const fechaFin = convertirFecha(intento.fechaHoraFin);
+                const dentroGraciaSincronizacion =
+                    evaluacion.estado === "vencido" &&
+                    estaDentroGraciaSincronizacion(fechaFin, ahora);
 
-                if (evaluacion.estado !== "en_curso") {
+                if (evaluacion.estado !== "en_curso" && !dentroGraciaSincronizacion) {
+                    const cierre = await cerrarIntentoEnTransaccion(
+                        transaccion,
+                        referenciaCiclo,
+                        referenciaIntento,
+                        ciclo,
+                        intento,
+                        ahora
+                    );
+
                     if (!cierre.cerrado) {
                         return {
                             statusCode: 409,
@@ -2662,15 +2673,8 @@ router.put(
                     return {
                         statusCode: 409,
                         error: evaluacion.estado === "vencido"
-                            ? "El tiempo del intento ha finalizado."
+                            ? "Finalizó el plazo de sincronización posterior al vencimiento."
                             : "Se agotó el plazo de recuperación de conexión."
-                    };
-                }
-
-                if (!cierre.cerrado && cierre.motivo !== "continua_activo") {
-                    return {
-                        statusCode: 409,
-                        error: "El intento ya no puede continuar."
                     };
                 }
                 // Validación estructural y de versiones.
@@ -2683,7 +2687,6 @@ router.put(
                     }
 
                     const datosPregunta = documento.preguntaSnapshot.data();
-
                     const errorValidacion = validarRespuestaEstructural(
                         datosPregunta.tipo,
                         datosPregunta.pregunta || {},
@@ -2698,65 +2701,23 @@ router.put(
                         };
                     }
 
-                    if (documento.respuestaSnapshot.exists) {
-                        const anterior = documento.respuestaSnapshot.data();
-                        const nueva = documento.operacion;
+                    const anterior = documento.respuestaSnapshot.exists
+                        ? documento.respuestaSnapshot.data()
+                        : null;
+                    const decision = evaluarOperacionRespuesta(
+                        anterior,
+                        documento.operacion
+                    );
 
-                        if (
-                            !Number.isSafeInteger(anterior.revisionCliente) ||
-                            anterior.revisionCliente < 1 ||
-                            !Number.isSafeInteger(anterior.version) ||
-                            anterior.version < 1
-                        ) {
-                            return {
-                                statusCode: 409,
-                                error: "El registro anterior tiene un control de versiones inválido."
-                            };
-                        }
-
-                        if (
-                            nueva.revisionCliente === anterior.revisionCliente &&
-                            nueva.operacionId !== anterior.ultimaOperacionId
-                        ) {
-                            return {
-                                statusCode: 409,
-                                error: "Existe un conflicto entre operaciones con la misma revisión.",
-                                preguntaId: nueva.preguntaId
-                            };
-                        }
-
-                        const normalizarRespuesta = valor => {
-                            if (Array.isArray(valor)) {
-                                return valor.map(normalizarRespuesta);
-                            }
-
-                            if (valor && typeof valor === "object") {
-                                return Object.fromEntries(
-                                    Object.keys(valor).sort().map(clave => [
-                                        clave,
-                                        normalizarRespuesta(valor[clave])
-                                    ])
-                                );
-                            }
-
-                            return valor;
+                    if (decision.error) {
+                        return {
+                            statusCode: 409,
+                            error: decision.error,
+                            preguntaId: documento.operacion.preguntaId
                         };
-
-                        if (
-                            nueva.operacionId === anterior.ultimaOperacionId &&
-                            (
-                                nueva.revisionCliente !== anterior.revisionCliente ||
-                                JSON.stringify(normalizarRespuesta(nueva.respuesta)) !==
-                                JSON.stringify(normalizarRespuesta(anterior.respuesta))
-                            )
-                        ) {
-                            return {
-                                statusCode: 409,
-                                error: "El identificador de operación ya fue utilizado con otra revisión o contenido.",
-                                preguntaId: nueva.preguntaId
-                            };
-                        }
                     }
+
+                    documento.decisionSincronizacion = decision;
                 }
 
                 // Después de completar todas las lecturas, se escribe.
@@ -2764,44 +2725,33 @@ router.put(
 
                 for (const documento of documentos) {
                     const operacion = documento.operacion;
-                    const existe = documento.respuestaSnapshot.exists;
-                    const anterior = existe
-                        ? documento.respuestaSnapshot.data()
-                        : null;
+                    const decision = documento.decisionSincronizacion;
 
-                    if (
-                        existe &&
-                        anterior.ultimaOperacionId === operacion.operacionId
-                    ) {
+                    if (decision.estado === "confirmada") {
                         resultadosOperaciones.push({
                             preguntaId: operacion.preguntaId,
                             estado: "confirmada",
                             revisionCliente: operacion.revisionCliente,
-                            version: anterior.version
+                            version: decision.version
                         });
                         continue;
                     }
 
-                    if (
-                        existe &&
-                        operacion.revisionCliente < anterior.revisionCliente
-                    ) {
+                    if (decision.estado === "obsoleta") {
                         resultadosOperaciones.push({
                             preguntaId: operacion.preguntaId,
                             estado: "obsoleta",
                             revisionCliente: operacion.revisionCliente,
-                            version: anterior.version
+                            version: decision.version
                         });
                         continue;
                     }
-
-                    const nuevaVersion = existe ? anterior.version + 1 : 1;
 
                     transaccion.set(documento.respuesta, {
                         preguntaId: operacion.preguntaId,
                         respuesta: operacion.respuesta,
                         fechaHoraActualizacion: FieldValue.serverTimestamp(),
-                        version: nuevaVersion,
+                        version: decision.version,
                         revisionCliente: operacion.revisionCliente,
                         ultimaOperacionId: operacion.operacionId
                     });
@@ -2810,10 +2760,9 @@ router.put(
                         preguntaId: operacion.preguntaId,
                         estado: "sincronizada",
                         revisionCliente: operacion.revisionCliente,
-                        version: nuevaVersion
+                        version: decision.version
                     });
                 }
-
                 return {
                     statusCode: 200,
                     resultadosOperaciones

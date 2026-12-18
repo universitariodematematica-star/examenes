@@ -1,6 +1,11 @@
 name: Pruebas automáticas del backend
 
 on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/funcionalidades/presentacion-examen/presentacion-examen.js"
+      - ".github/workflows/pruebas-backend.yml"
   push:
     branches:
       - feature/validacion-publicacion-examenes
@@ -22,6 +27,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24.21.0"
+
+      - name: Verificar sintaxis del frontend
+        run: node --check --input-type=module < frontend/funcionalidades/presentacion-examen/presentacion-examen.js
+
+      - name: Verificar sintaxis de sincronización de respuestas
+        working-directory: backend
+        run: |
+          node --check rutas/estudiante-ciclos-examenes.js
+          node --check utils/motor-sincronizacion-respuestas.js
+          node --check test/motor-sincronizacion-respuestas.test.js
 
       - name: Instalar dependencias
         working-directory: backend

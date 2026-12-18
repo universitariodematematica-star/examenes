@@ -21,11 +21,19 @@ let intentoVencido = false;
 let tokenEstudianteActual = null;
 let fechaHoraPerdidaConexion = null;
 let promesaSincronizacionAutomatica = null;
+let temporizadorDebounceSincronizacion = null;
+let intervaloRespaldoSincronizacion = null;
+let intervaloHeartbeat = null;
+let promesaHeartbeat = null;
+let temporizadorReintentoHeartbeat = null;
+let bloqueoEdicion = false;
 let modalIncidenciaEntregaAbierto = false;
+let falloSincronizacion = false;
 
 const respuestas = new Map();
 const revisionesRespuestas = new Map();
 const respuestasPendientesEnvio = new Set();
+const identificadoresOperacionesPendientes = new Map();
 
 function generarUuidV4() {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -63,7 +71,8 @@ const elementos = {
     temporizador: document.querySelector(".timer-card strong"),
     mensajeTemporizador: document.querySelector(".timer-caption"),
     finalizar: document.getElementById("finish-button"),
-    volverPanel: document.getElementById("back-to-panel-button")
+    volverPanel: document.getElementById("back-to-panel-button"),
+    estadoGuardado: document.getElementById("save-status-text")
 };
 
 function normalizarTipo(tipo) {
@@ -129,65 +138,199 @@ function tieneRespuesta(valor) {
     return false;
 }
 
-function guardarRespuesta(idPregunta, respuesta) {
-    respuestas.set(idPregunta, respuesta);
-    const revAnterior = revisionesRespuestas.get(idPregunta) || 0;
-    revisionesRespuestas.set(idPregunta, revAnterior + 1);
-    respuestasPendientesEnvio.add(idPregunta);
-    actualizarResumen();
-    actualizarcuadricula();
-}
+function actualizarEstadoGuardado() {
+    const etiqueta = elementos.estadoGuardado;
+    if (!etiqueta) return;
 
-async function sincronizarRespuestasPendientes(cicloId, intentoId, token) {
-    const pendientes = Array.from(respuestasPendientesEnvio).filter(idPregunta =>
-        respuestas.has(idPregunta)
-    );
+    const indicador = etiqueta.parentElement;
+    indicador.classList.remove("is-pending", "is-error", "is-offline");
 
-    if (pendientes.length === 0) {
+    if (respuestasPendientesEnvio.size === 0) {
+        etiqueta.textContent = "Respuestas guardadas";
         return;
     }
 
-    const urlRespuestas = `${API_CICLOS}/${encodeURIComponent(cicloId)}/intentos/${encodeURIComponent(intentoId)}/respuestas`;
-    const tamanoLote = 50;
+    if (!navigator.onLine) {
+        indicador.classList.add("is-offline");
+        etiqueta.textContent = "Sin conexión · cambios pendientes";
+        return;
+    }
 
-    for (let i = 0; i < pendientes.length; i += tamanoLote) {
-        const loteIds = pendientes.slice(i, i + tamanoLote);
-        const operaciones = loteIds.map(preguntaId => ({
-            preguntaId,
-            revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
-            operacionId: generarUuidV4(),
-            respuesta: respuestas.get(preguntaId)
-        }));
+    if (falloSincronizacion) {
+        indicador.classList.add("is-error");
+        etiqueta.textContent = "No se pudo confirmar el guardado";
+        return;
+    }
 
-        const resPut = await fetch(urlRespuestas, {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ operaciones })
+    indicador.classList.add("is-pending");
+    etiqueta.textContent = "Guardando respuestas...";
+}
+
+function guardarRespuesta(idPregunta, respuesta) {
+    if (bloqueoEdicion || intentoVencido || intentoEntregadoNormalmente) return;
+
+    falloSincronizacion = false;
+    respuestas.set(idPregunta, respuesta);
+    const revAnterior = revisionesRespuestas.get(idPregunta) || 0;
+    revisionesRespuestas.set(idPregunta, revAnterior + 1);
+    identificadoresOperacionesPendientes.set(idPregunta, generarUuidV4());
+    respuestasPendientesEnvio.add(idPregunta);
+    actualizarEstadoGuardado();
+    actualizarResumen();
+    actualizarcuadricula();
+
+    if (temporizadorDebounceSincronizacion !== null) {
+        clearTimeout(temporizadorDebounceSincronizacion);
+    }
+
+    temporizadorDebounceSincronizacion = setTimeout(() => {
+        temporizadorDebounceSincronizacion = null;
+        const promesa = sincronizarAlRecuperarConexion();
+        if (promesa) void promesa.catch(() => {});
+    }, 700);
+}
+
+async function fetchConTiempoLimite(url, opciones, tiempoLimiteMs = 4000) {
+    const controlador = new AbortController();
+    const temporizador = setTimeout(() => controlador.abort(), tiempoLimiteMs);
+
+    try {
+        const respuesta = await fetch(url, {
+            ...opciones,
+            signal: controlador.signal
         });
+        const contenido = await respuesta.text();
 
-        const dataPut = await resPut.json().catch(() => ({}));
-        if (!resPut.ok) {
-            throw new Error(
-                dataPut.error || `No se pudieron guardar las respuestas (HTTP ${resPut.status}).`
-            );
+        return {
+            ok: respuesta.ok,
+            status: respuesta.status,
+            json: async () => JSON.parse(contenido)
+        };
+    } catch (error) {
+        if (controlador.signal.aborted) {
+            throw new Error("La solicitud de sincronización excedió el tiempo de espera.");
         }
-
-        operaciones.forEach(operacion => {
-            if (
-                revisionesRespuestas.get(operacion.preguntaId) ===
-                operacion.revisionCliente
-            ) {
-                respuestasPendientesEnvio.delete(operacion.preguntaId);
-            }
-        });
-
-        
+        throw error;
+    } finally {
+        clearTimeout(temporizador);
     }
 }
 
+async function ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, token) {
+    const urlRespuestas = `${API_CICLOS}/${encodeURIComponent(cicloId)}/intentos/${encodeURIComponent(intentoId)}/respuestas`;
+    const tamanoLote = 50;
+    let rondas = 0;
+
+    while (respuestasPendientesEnvio.size > 0) {
+        if (++rondas > 5) {
+            throw new Error("No se pudo confirmar el guardado de todas las respuestas. Conservamos las respuestas pendientes; vuelve a intentarlo.");
+        }
+
+        const pendientes = Array.from(respuestasPendientesEnvio).filter(idPregunta =>
+            respuestas.has(idPregunta)
+        );
+        if (pendientes.length === 0) break;
+
+        for (let i = 0; i < pendientes.length; i += tamanoLote) {
+            const loteIds = pendientes.slice(i, i + tamanoLote);
+            const operaciones = loteIds.map(preguntaId => {
+                let operacionId = identificadoresOperacionesPendientes.get(preguntaId);
+                if (!operacionId) {
+                    operacionId = generarUuidV4();
+                    identificadoresOperacionesPendientes.set(preguntaId, operacionId);
+                }
+
+                return {
+                    preguntaId,
+                    revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
+                    operacionId,
+                    respuesta: respuestas.get(preguntaId)
+                };
+            });
+
+            const resPut = await fetchConTiempoLimite(urlRespuestas, {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ operaciones })
+            });
+            const dataPut = await resPut.json().catch(() => ({}));
+
+            if (!resPut.ok) {
+                throw new Error(dataPut.error || `No se pudieron guardar las respuestas (HTTP ${resPut.status}).`);
+            }
+            if (!Array.isArray(dataPut.resultados)) {
+                throw new Error("El servidor no devolvió la confirmación individual de las respuestas.");
+            }
+
+            const resultados = new Map(dataPut.resultados.map(item => [item.preguntaId, item]));
+            const obsoletas = [];
+
+            for (const operacion of operaciones) {
+                const resultado = resultados.get(operacion.preguntaId);
+                if (!resultado || resultado.revisionCliente !== operacion.revisionCliente ||
+                    !["sincronizada", "confirmada", "obsoleta"].includes(resultado.estado)) {
+                    throw new Error(`El servidor no confirmó el guardado de la pregunta ${operacion.preguntaId}.`);
+                }
+
+                if (resultado.estado === "obsoleta") {
+                    obsoletas.push(operacion.preguntaId);
+                } else if (revisionesRespuestas.get(operacion.preguntaId) === operacion.revisionCliente) {
+                    respuestasPendientesEnvio.delete(operacion.preguntaId);
+                    identificadoresOperacionesPendientes.delete(operacion.preguntaId);
+                }
+            }
+
+            if (obsoletas.length > 0) {
+                const resGet = await fetchConTiempoLimite(urlRespuestas, {
+                    method: "GET",
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const dataGet = await resGet.json().catch(() => ({}));
+                if (!resGet.ok || !Array.isArray(dataGet.respuestas)) {
+                    throw new Error("No se pudo reconciliar una respuesta modificada desde otra sesión. Las respuestas locales siguen pendientes.");
+                }
+
+                const servidor = new Map(dataGet.respuestas.map(item => [item.preguntaId, item]));
+                for (const preguntaId of obsoletas) {
+                    const revisionServidor = Number(servidor.get(preguntaId)?.revisionCliente) || 0;
+                    const revisionLocal = revisionesRespuestas.get(preguntaId) || 1;
+                    const nuevaRevision = Math.max(revisionLocal, revisionServidor + 1);
+                    if (nuevaRevision !== revisionLocal) {
+                        revisionesRespuestas.set(preguntaId, nuevaRevision);
+                        identificadoresOperacionesPendientes.set(preguntaId, generarUuidV4());
+                    }
+                    respuestasPendientesEnvio.add(preguntaId);
+                }
+            }
+        }
+    }
+}
+
+function sincronizarRespuestasPendientes(cicloId, intentoId, token) {
+    if (promesaSincronizacionAutomatica) return promesaSincronizacionAutomatica;
+
+    const promesa = ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, token);
+    promesaSincronizacionAutomatica = promesa;
+    promesa.then(
+        () => {
+            falloSincronizacion = false;
+            actualizarEstadoGuardado();
+        },
+        () => {
+            falloSincronizacion = true;
+            actualizarEstadoGuardado();
+        }
+    );
+    promesa.finally(() => {
+        if (promesaSincronizacionAutomatica === promesa) {
+            promesaSincronizacionAutomatica = null;
+        }
+    }).catch(() => {});
+    return promesa;
+}
 function sincronizarAlRecuperarConexion() {
     if (
         !navigator.onLine ||
@@ -948,6 +1091,9 @@ function inicializarEventos() {
             return;
         }
 
+        bloqueoEdicion = true;
+        const interfaz = document.querySelector(".exam-layout");
+        if (interfaz) interfaz.inert = true;
         elementos.finalizar.disabled = true;
         const textoOriginalBoton = elementos.finalizar.textContent;
         elementos.finalizar.textContent = "Entregando...";
@@ -966,6 +1112,10 @@ function inicializarEventos() {
                 intentoId,
                 tokenEstudianteActual
             );
+
+            if (respuestasPendientesEnvio.size > 0) {
+                throw new Error("Hay respuestas que todavía no fueron confirmadas por el servidor. No se puede cerrar el intento con respuestas pendientes.");
+            }
 
             if (navigator.onLine && respuestasPendientesEnvio.size === 0) {
                 fechaHoraPerdidaConexion = null;
@@ -1013,8 +1163,13 @@ function inicializarEventos() {
         } catch (error) {
             console.error("Error al entregar el examen:", error);
             mostrarModalEntregaNoConfirmada(cicloId, intentoId);
-            elementos.finalizar.disabled = false;
-            elementos.finalizar.textContent = textoOriginalBoton;
+            if (!intentoVencido && !intentoEntregadoNormalmente) {
+                bloqueoEdicion = false;
+                const interfaz = document.querySelector(".exam-layout");
+                if (interfaz) interfaz.inert = false;
+                elementos.finalizar.disabled = false;
+                elementos.finalizar.textContent = textoOriginalBoton;
+            }
         }
     });
 }
@@ -1023,12 +1178,23 @@ let intentoEntregadoNormalmente = false;
 let vigilanciaSalidaActiva = false;
 
 function bloquearInterfazExamen(mensaje) {
+    bloqueoEdicion = true;
     intentoVencido = true;
     vigilanciaSalidaActiva = false;
 
     if (intervaloTemporizador !== null) {
         clearInterval(intervaloTemporizador);
         intervaloTemporizador = null;
+    }
+
+    if (intervaloHeartbeat !== null) {
+        clearInterval(intervaloHeartbeat);
+        intervaloHeartbeat = null;
+    }
+
+    if (temporizadorReintentoHeartbeat !== null) {
+        clearTimeout(temporizadorReintentoHeartbeat);
+        temporizadorReintentoHeartbeat = null;
     }
 
     const interfaz = document.querySelector(".exam-layout");
@@ -1235,6 +1401,93 @@ function mostrarModalAvisoPrevioExamen() {
     });
 }
 
+async function renovarHeartbeat() {
+    if (
+        !navigator.onLine ||
+        intentoVencido ||
+        intentoEntregadoNormalmente ||
+        !tokenEstudianteActual
+    ) {
+        return;
+    }
+
+    const cicloId = window.cicloExamenActual?.cicloId;
+    const intentoId = window.intentoExamenActual?.intentoId;
+    const fechaFin = new Date(
+        window.intentoExamenActual?.fechaHoraFin
+    ).getTime();
+
+    if (!cicloId || !intentoId || !Number.isFinite(fechaFin)) return;
+
+    // No renovar durante la gracia final: el backend debe poder recibir
+    // respuestas pendientes sin que el heartbeat cierre antes el intento.
+    if (Date.now() >= fechaFin - 15 * 1000) return;
+    if (promesaHeartbeat) return promesaHeartbeat;
+
+    const url = `${API_CICLOS}/${encodeURIComponent(cicloId)}/intentos/${encodeURIComponent(intentoId)}/heartbeat`;
+    const promesa = (async () => {
+        const respuesta = await fetchConTiempoLimite(url, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${tokenEstudianteActual}`
+            }
+        });
+        const resultado = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+            if (respuesta.status === 409) {
+                bloquearInterfazExamen(
+                    "El servidor cerró el intento. Conserva la evidencia y comunícate con tu docente."
+                );
+                mostrarModalEntregaNoConfirmada(cicloId, intentoId);
+                return;
+            }
+
+            throw new Error(
+                resultado.error || `No se pudo renovar la conexión (HTTP ${respuesta.status}).`
+            );
+        }
+
+        if (
+            resultado.estado !== "en_curso" ||
+            resultado.cicloId !== cicloId ||
+            resultado.intentoId !== intentoId
+        ) {
+            throw new Error("El servidor no confirmó la renovación de la conexión.");
+        }
+    })();
+
+    promesaHeartbeat = promesa;
+
+    try {
+        await promesa;
+
+        if (temporizadorReintentoHeartbeat !== null) {
+            clearTimeout(temporizadorReintentoHeartbeat);
+            temporizadorReintentoHeartbeat = null;
+        }
+    } catch (error) {
+        console.error("No se pudo renovar el heartbeat del intento:", error);
+
+        if (
+            navigator.onLine &&
+            !intentoVencido &&
+            !intentoEntregadoNormalmente &&
+            Date.now() < fechaFin - 15 * 1000 &&
+            temporizadorReintentoHeartbeat === null
+        ) {
+            temporizadorReintentoHeartbeat = setTimeout(() => {
+                temporizadorReintentoHeartbeat = null;
+                void renovarHeartbeat();
+            }, 15 * 1000);
+        }
+    } finally {
+        if (promesaHeartbeat === promesa) {
+            promesaHeartbeat = null;
+        }
+    }
+}
+
 function activarVigilanciaSalidaExamen() {
     if (vigilanciaSalidaActiva) return;
     vigilanciaSalidaActiva = true;
@@ -1244,6 +1497,7 @@ function activarVigilanciaSalidaExamen() {
     }
 
     window.addEventListener("offline", () => {
+        actualizarEstadoGuardado();
         if (intentoVencido || intentoEntregadoNormalmente) return;
 
         if (!fechaHoraPerdidaConexion) {
@@ -1252,17 +1506,44 @@ function activarVigilanciaSalidaExamen() {
     });
 
     window.addEventListener("online", () => {
-        const promesa = sincronizarAlRecuperarConexion();
+        falloSincronizacion = false;
+        actualizarEstadoGuardado();
 
-        if (promesa) {
-            void promesa.catch(() => {});
-        }
+        // Al recuperar la red, renovar primero la conexión del intento.
+        void renovarHeartbeat().finally(() => {
+            const promesa = sincronizarAlRecuperarConexion();
+            if (promesa) void promesa.catch(() => {});
+        });
     });
 
+    // Los navegadores pueden limitar los temporizadores en segundo plano.
+    // Al volver a la pestaña, renovar de inmediato el heartbeat y sincronizar
+    // cualquier respuesta pendiente, sin cerrar el intento al ocultarla.
     document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState !== "hidden" || intentoVencido || intentoEntregadoNormalmente) return;
-        void registrarPerdidaIntento("salida_pantalla", "Cambiaste de pestaña o la página del examen dejó de estar visible. El intento se cerró.");
+        if (document.visibilityState !== "visible") return;
+
+        void renovarHeartbeat().finally(() => {
+            const promesa = sincronizarAlRecuperarConexion();
+            if (promesa) void promesa.catch(() => {});
+        });
     });
+
+    if (intervaloRespaldoSincronizacion !== null) {
+        clearInterval(intervaloRespaldoSincronizacion);
+    }
+
+    intervaloRespaldoSincronizacion = setInterval(() => {
+        const promesa = sincronizarAlRecuperarConexion();
+        if (promesa) void promesa.catch(() => {});
+    }, 5000);
+
+    if (intervaloHeartbeat !== null) {
+        clearInterval(intervaloHeartbeat);
+    }
+
+    intervaloHeartbeat = setInterval(() => {
+        void renovarHeartbeat();
+    }, 60 * 1000);
 
     try {
         history.pushState({ guardiaExamenActiva: true }, "", window.location.href);
@@ -1351,18 +1632,48 @@ async function registrarVencimiento() {
             }
         }
 
-        try {
-            await sincronizarRespuestasPendientes(
-                cicloId,
-                intentoId,
-                tokenEstudianteActual
-            );
+        const fechaFin = new Date(
+            window.intentoExamenActual?.fechaHoraFin
+        ).getTime();
+        const limiteGracia = Number.isFinite(fechaFin)
+            ? fechaFin + 15 * 1000
+            : Date.now();
 
-            if (navigator.onLine && respuestasPendientesEnvio.size === 0) {
-                fechaHoraPerdidaConexion = null;
+        // Mantener el intento abierto mientras se reintenta sincronizar
+        // dentro de la gracia técnica; la interfaz ya está bloqueada.
+        while (
+            respuestasPendientesEnvio.size > 0 &&
+            Date.now() <= limiteGracia
+        ) {
+            try {
+                await sincronizarRespuestasPendientes(
+                    cicloId,
+                    intentoId,
+                    tokenEstudianteActual
+                );
+
+                if (respuestasPendientesEnvio.size === 0) {
+                    fechaHoraPerdidaConexion = null;
+                    break;
+                }
+            } catch (error) {
+                console.error(
+                    "No se pudieron sincronizar todas las respuestas durante la gracia:",
+                    error
+                );
             }
-        } catch (error) {
-            errores.push(error);
+
+            if (respuestasPendientesEnvio.size > 0 && Date.now() <= limiteGracia) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        }
+
+        if (respuestasPendientesEnvio.size > 0) {
+            errores.push(
+                new Error(
+                    "Quedaron respuestas sin confirmar al finalizar la gracia de sincronización."
+                )
+            );
         }
 
         try {

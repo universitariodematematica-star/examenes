@@ -97,6 +97,24 @@ button {
     border-radius: 50%;
 }
 
+.save-status.is-pending {
+    color: var(--warning);
+}
+
+.save-status.is-pending .status-dot {
+    background: var(--warning);
+}
+
+.save-status.is-error,
+.save-status.is-offline {
+    color: #B54747;
+}
+
+.save-status.is-error .status-dot,
+.save-status.is-offline .status-dot {
+    background: #B54747;
+}
+
 .student-profile {
     gap: 9px;
     font-size: 13px;
