@@ -1484,11 +1484,12 @@ function activarVigilanciaSalidaExamen() {
     window.addEventListener("online", () => {
         falloSincronizacion = false;
         actualizarEstadoGuardado();
-        const promesa = sincronizarAlRecuperarConexion();
 
-        if (promesa) {
-            void promesa.catch(() => {});
-        }
+        // Al recuperar la red, renovar primero la conexión del intento.
+        void renovarHeartbeat().finally(() => {
+            const promesa = sincronizarAlRecuperarConexion();
+            if (promesa) void promesa.catch(() => {});
+        });
     });
 
     if (intervaloRespaldoSincronizacion !== null) {
