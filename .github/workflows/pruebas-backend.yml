@@ -31,6 +31,13 @@ jobs:
       - name: Verificar sintaxis del frontend
         run: node --check --input-type=module < frontend/funcionalidades/presentacion-examen/presentacion-examen.js
 
+      - name: Verificar sintaxis de sincronización de respuestas
+        working-directory: backend
+        run: |
+          node --check rutas/estudiante-ciclos-examenes.js
+          node --check utils/motor-sincronizacion-respuestas.js
+          node --check test/motor-sincronizacion-respuestas.test.js
+
       - name: Instalar dependencias
         working-directory: backend
         run: npm ci
