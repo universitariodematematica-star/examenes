@@ -2642,16 +2642,24 @@ router.put(
                     };
                 }
 
-                const cierre = await cerrarIntentoEnTransaccion(
-                    transaccion,
-                    referenciaCiclo,
-                    referenciaIntento,
-                    ciclo,
-                    intento,
-                    ahora
-                );
+                // La gracia solo permite persistir respuestas ya capturadas
+                // antes del vencimiento; nunca habilita nuevas respuestas.
+                const fechaFin = convertirFecha(intento.fechaHoraFin);
+                const dentroGraciaSincronizacion =
+                    evaluacion.estado === "vencido" &&
+                    fechaFin &&
+                    ahora.getTime() <= fechaFin.getTime() + 15 * 1000;
 
-                if (evaluacion.estado !== "en_curso") {
+                if (evaluacion.estado !== "en_curso" && !dentroGraciaSincronizacion) {
+                    const cierre = await cerrarIntentoEnTransaccion(
+                        transaccion,
+                        referenciaCiclo,
+                        referenciaIntento,
+                        ciclo,
+                        intento,
+                        ahora
+                    );
+
                     if (!cierre.cerrado) {
                         return {
                             statusCode: 409,
@@ -2662,15 +2670,8 @@ router.put(
                     return {
                         statusCode: 409,
                         error: evaluacion.estado === "vencido"
-                            ? "El tiempo del intento ha finalizado."
+                            ? "Finalizó el plazo de sincronización posterior al vencimiento."
                             : "Se agotó el plazo de recuperación de conexión."
-                    };
-                }
-
-                if (!cierre.cerrado && cierre.motivo !== "continua_activo") {
-                    return {
-                        statusCode: 409,
-                        error: "El intento ya no puede continuar."
                     };
                 }
                 // Validación estructural y de versiones.
