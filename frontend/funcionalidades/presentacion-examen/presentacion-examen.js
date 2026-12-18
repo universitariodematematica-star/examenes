@@ -1425,18 +1425,48 @@ async function registrarVencimiento() {
             }
         }
 
-        try {
-            await sincronizarRespuestasPendientes(
-                cicloId,
-                intentoId,
-                tokenEstudianteActual
-            );
+        const fechaFin = new Date(
+            window.intentoExamenActual?.fechaHoraFin
+        ).getTime();
+        const limiteGracia = Number.isFinite(fechaFin)
+            ? fechaFin + 15 * 1000
+            : Date.now();
 
-            if (navigator.onLine && respuestasPendientesEnvio.size === 0) {
-                fechaHoraPerdidaConexion = null;
+        // Mantener el intento abierto mientras se reintenta sincronizar
+        // dentro de la gracia técnica; la interfaz ya está bloqueada.
+        while (
+            respuestasPendientesEnvio.size > 0 &&
+            Date.now() <= limiteGracia
+        ) {
+            try {
+                await sincronizarRespuestasPendientes(
+                    cicloId,
+                    intentoId,
+                    tokenEstudianteActual
+                );
+
+                if (respuestasPendientesEnvio.size === 0) {
+                    fechaHoraPerdidaConexion = null;
+                    break;
+                }
+            } catch (error) {
+                console.error(
+                    "No se pudieron sincronizar todas las respuestas durante la gracia:",
+                    error
+                );
             }
-        } catch (error) {
-            errores.push(error);
+
+            if (respuestasPendientesEnvio.size > 0 && Date.now() <= limiteGracia) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        }
+
+        if (respuestasPendientesEnvio.size > 0) {
+            errores.push(
+                new Error(
+                    "Quedaron respuestas sin confirmar al finalizar la gracia de sincronización."
+                )
+            );
         }
 
         try {
