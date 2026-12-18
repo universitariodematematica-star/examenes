@@ -1420,10 +1420,6 @@ async function registrarVencimiento() {
                 tokenEstudianteActual
             );
 
-            if (respuestasPendientesEnvio.size > 0) {
-                throw new Error("Hay respuestas que todavía no fueron confirmadas por el servidor. No se puede cerrar el intento con respuestas pendientes.");
-            }
-
             if (navigator.onLine && respuestasPendientesEnvio.size === 0) {
                 fechaHoraPerdidaConexion = null;
             }
