@@ -21,6 +21,8 @@ let intentoVencido = false;
 let tokenEstudianteActual = null;
 let fechaHoraPerdidaConexion = null;
 let promesaSincronizacionAutomatica = null;
+let temporizadorDebounceSincronizacion = null;
+let intervaloRespaldoSincronizacion = null;
 let modalIncidenciaEntregaAbierto = false;
 
 const respuestas = new Map();
@@ -136,58 +138,110 @@ function guardarRespuesta(idPregunta, respuesta) {
     respuestasPendientesEnvio.add(idPregunta);
     actualizarResumen();
     actualizarcuadricula();
-}
 
-async function sincronizarRespuestasPendientes(cicloId, intentoId, token) {
-    const pendientes = Array.from(respuestasPendientesEnvio).filter(idPregunta =>
-        respuestas.has(idPregunta)
-    );
-
-    if (pendientes.length === 0) {
-        return;
+    if (temporizadorDebounceSincronizacion !== null) {
+        clearTimeout(temporizadorDebounceSincronizacion);
     }
 
+    temporizadorDebounceSincronizacion = setTimeout(() => {
+        temporizadorDebounceSincronizacion = null;
+        const promesa = sincronizarAlRecuperarConexion();
+        if (promesa) void promesa.catch(() => {});
+    }, 700);
+}
+
+async function ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, token) {
     const urlRespuestas = `${API_CICLOS}/${encodeURIComponent(cicloId)}/intentos/${encodeURIComponent(intentoId)}/respuestas`;
     const tamanoLote = 50;
+    let rondas = 0;
 
-    for (let i = 0; i < pendientes.length; i += tamanoLote) {
-        const loteIds = pendientes.slice(i, i + tamanoLote);
-        const operaciones = loteIds.map(preguntaId => ({
-            preguntaId,
-            revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
-            operacionId: generarUuidV4(),
-            respuesta: respuestas.get(preguntaId)
-        }));
-
-        const resPut = await fetch(urlRespuestas, {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ operaciones })
-        });
-
-        const dataPut = await resPut.json().catch(() => ({}));
-        if (!resPut.ok) {
-            throw new Error(
-                dataPut.error || `No se pudieron guardar las respuestas (HTTP ${resPut.status}).`
-            );
+    while (respuestasPendientesEnvio.size > 0) {
+        if (++rondas > 5) {
+            throw new Error("No se pudo confirmar el guardado de todas las respuestas. Conservamos las respuestas pendientes; vuelve a intentarlo.");
         }
 
-        operaciones.forEach(operacion => {
-            if (
-                revisionesRespuestas.get(operacion.preguntaId) ===
-                operacion.revisionCliente
-            ) {
-                respuestasPendientesEnvio.delete(operacion.preguntaId);
-            }
-        });
+        const pendientes = Array.from(respuestasPendientesEnvio).filter(idPregunta =>
+            respuestas.has(idPregunta)
+        );
+        if (pendientes.length === 0) break;
 
-        
+        for (let i = 0; i < pendientes.length; i += tamanoLote) {
+            const loteIds = pendientes.slice(i, i + tamanoLote);
+            const operaciones = loteIds.map(preguntaId => ({
+                preguntaId,
+                revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
+                operacionId: generarUuidV4(),
+                respuesta: respuestas.get(preguntaId)
+            }));
+
+            const resPut = await fetch(urlRespuestas, {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ operaciones })
+            });
+            const dataPut = await resPut.json().catch(() => ({}));
+
+            if (!resPut.ok) {
+                throw new Error(dataPut.error || `No se pudieron guardar las respuestas (HTTP ${resPut.status}).`);
+            }
+            if (!Array.isArray(dataPut.resultados)) {
+                throw new Error("El servidor no devolvió la confirmación individual de las respuestas.");
+            }
+
+            const resultados = new Map(dataPut.resultados.map(item => [item.preguntaId, item]));
+            const obsoletas = [];
+
+            for (const operacion of operaciones) {
+                const resultado = resultados.get(operacion.preguntaId);
+                if (!resultado || resultado.revisionCliente !== operacion.revisionCliente ||
+                    !["sincronizada", "confirmada", "obsoleta"].includes(resultado.estado)) {
+                    throw new Error(`El servidor no confirmó el guardado de la pregunta ${operacion.preguntaId}.`);
+                }
+
+                if (resultado.estado === "obsoleta") {
+                    obsoletas.push(operacion.preguntaId);
+                } else if (revisionesRespuestas.get(operacion.preguntaId) === operacion.revisionCliente) {
+                    respuestasPendientesEnvio.delete(operacion.preguntaId);
+                }
+            }
+
+            if (obsoletas.length > 0) {
+                const resGet = await fetch(urlRespuestas, {
+                    method: "GET",
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const dataGet = await resGet.json().catch(() => ({}));
+                if (!resGet.ok || !Array.isArray(dataGet.respuestas)) {
+                    throw new Error("No se pudo reconciliar una respuesta modificada desde otra sesión. Las respuestas locales siguen pendientes.");
+                }
+
+                const servidor = new Map(dataGet.respuestas.map(item => [item.preguntaId, item]));
+                for (const preguntaId of obsoletas) {
+                    const revisionServidor = Number(servidor.get(preguntaId)?.revisionCliente) || 0;
+                    const revisionLocal = revisionesRespuestas.get(preguntaId) || 1;
+                    revisionesRespuestas.set(preguntaId, Math.max(revisionLocal, revisionServidor + 1));
+                    respuestasPendientesEnvio.add(preguntaId);
+                }
+            }
+        }
     }
 }
 
+function sincronizarRespuestasPendientes(cicloId, intentoId, token) {
+    if (promesaSincronizacionAutomatica) return promesaSincronizacionAutomatica;
+
+    const promesa = ejecutarSincronizacionRespuestasPendientes(cicloId, intentoId, token);
+    promesaSincronizacionAutomatica = promesa;
+    promesa.finally(() => {
+        if (promesaSincronizacionAutomatica === promesa) {
+            promesaSincronizacionAutomatica = null;
+        }
+    }).catch(() => {});
+    return promesa;
+}
 function sincronizarAlRecuperarConexion() {
     if (
         !navigator.onLine ||
@@ -967,6 +1021,10 @@ function inicializarEventos() {
                 tokenEstudianteActual
             );
 
+            if (respuestasPendientesEnvio.size > 0) {
+                throw new Error("Hay respuestas que todavía no fueron confirmadas por el servidor. No se puede cerrar el intento con respuestas pendientes.");
+            }
+
             if (navigator.onLine && respuestasPendientesEnvio.size === 0) {
                 fechaHoraPerdidaConexion = null;
             }
@@ -1259,10 +1317,14 @@ function activarVigilanciaSalidaExamen() {
         }
     });
 
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState !== "hidden" || intentoVencido || intentoEntregadoNormalmente) return;
-        void registrarPerdidaIntento("salida_pantalla", "Cambiaste de pestaña o la página del examen dejó de estar visible. El intento se cerró.");
-    });
+    if (intervaloRespaldoSincronizacion !== null) {
+        clearInterval(intervaloRespaldoSincronizacion);
+    }
+
+    intervaloRespaldoSincronizacion = setInterval(() => {
+        const promesa = sincronizarAlRecuperarConexion();
+        if (promesa) void promesa.catch(() => {});
+    }, 5000);
 
     try {
         history.pushState({ guardiaExamenActiva: true }, "", window.location.href);
@@ -1357,6 +1419,10 @@ async function registrarVencimiento() {
                 intentoId,
                 tokenEstudianteActual
             );
+
+            if (respuestasPendientesEnvio.size > 0) {
+                throw new Error("Hay respuestas que todavía no fueron confirmadas por el servidor. No se puede cerrar el intento con respuestas pendientes.");
+            }
 
             if (navigator.onLine && respuestasPendientesEnvio.size === 0) {
                 fechaHoraPerdidaConexion = null;
