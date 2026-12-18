@@ -23,6 +23,8 @@ let fechaHoraPerdidaConexion = null;
 let promesaSincronizacionAutomatica = null;
 let temporizadorDebounceSincronizacion = null;
 let intervaloRespaldoSincronizacion = null;
+let intervaloHeartbeat = null;
+let promesaHeartbeat = null;
 let bloqueoEdicion = false;
 let modalIncidenciaEntregaAbierto = false;
 let falloSincronizacion = false;
@@ -1184,6 +1186,11 @@ function bloquearInterfazExamen(mensaje) {
         intervaloTemporizador = null;
     }
 
+    if (intervaloHeartbeat !== null) {
+        clearInterval(intervaloHeartbeat);
+        intervaloHeartbeat = null;
+    }
+
     const interfaz = document.querySelector(".exam-layout");
     if (interfaz) {
         interfaz.inert = true;
@@ -1388,6 +1395,75 @@ function mostrarModalAvisoPrevioExamen() {
     });
 }
 
+async function renovarHeartbeat() {
+    if (
+        !navigator.onLine ||
+        intentoVencido ||
+        intentoEntregadoNormalmente ||
+        !tokenEstudianteActual
+    ) {
+        return;
+    }
+
+    const cicloId = window.cicloExamenActual?.cicloId;
+    const intentoId = window.intentoExamenActual?.intentoId;
+    const fechaFin = new Date(
+        window.intentoExamenActual?.fechaHoraFin
+    ).getTime();
+
+    if (!cicloId || !intentoId || !Number.isFinite(fechaFin)) return;
+
+    // No renovar durante la gracia final: el backend debe poder recibir
+    // respuestas pendientes sin que el heartbeat cierre antes el intento.
+    if (Date.now() >= fechaFin - 15 * 1000) return;
+    if (promesaHeartbeat) return promesaHeartbeat;
+
+    const url = `${API_CICLOS}/${encodeURIComponent(cicloId)}/intentos/${encodeURIComponent(intentoId)}/heartbeat`;
+    const promesa = (async () => {
+        const respuesta = await fetchConTiempoLimite(url, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${tokenEstudianteActual}`
+            }
+        });
+        const resultado = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+            if (respuesta.status === 409) {
+                bloquearInterfazExamen(
+                    "El servidor cerró el intento. Conserva la evidencia y comunícate con tu docente."
+                );
+                mostrarModalEntregaNoConfirmada(cicloId, intentoId);
+                return;
+            }
+
+            throw new Error(
+                resultado.error || `No se pudo renovar la conexión (HTTP ${respuesta.status}).`
+            );
+        }
+
+        if (
+            resultado.estado !== "en_curso" ||
+            resultado.cicloId !== cicloId ||
+            resultado.intentoId !== intentoId
+        ) {
+            throw new Error("El servidor no confirmó la renovación de la conexión.");
+        }
+    })();
+
+    promesaHeartbeat = promesa;
+
+    try {
+        await promesa;
+    } catch (error) {
+        console.error("No se pudo renovar el heartbeat del intento:", error);
+    } finally {
+        if (promesaHeartbeat === promesa) {
+            promesaHeartbeat = null;
+        }
+    }
+}
+
 function activarVigilanciaSalidaExamen() {
     if (vigilanciaSalidaActiva) return;
     vigilanciaSalidaActiva = true;
@@ -1423,6 +1499,14 @@ function activarVigilanciaSalidaExamen() {
         const promesa = sincronizarAlRecuperarConexion();
         if (promesa) void promesa.catch(() => {});
     }, 5000);
+
+    if (intervaloHeartbeat !== null) {
+        clearInterval(intervaloHeartbeat);
+    }
+
+    intervaloHeartbeat = setInterval(() => {
+        void renovarHeartbeat();
+    }, 60 * 1000);
 
     try {
         history.pushState({ guardiaExamenActiva: true }, "", window.location.href);
