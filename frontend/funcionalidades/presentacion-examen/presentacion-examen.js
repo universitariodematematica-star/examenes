@@ -23,6 +23,7 @@ let fechaHoraPerdidaConexion = null;
 let promesaSincronizacionAutomatica = null;
 let temporizadorDebounceSincronizacion = null;
 let intervaloRespaldoSincronizacion = null;
+let bloqueoEdicion = false;
 let modalIncidenciaEntregaAbierto = false;
 
 const respuestas = new Map();
@@ -132,6 +133,8 @@ function tieneRespuesta(valor) {
 }
 
 function guardarRespuesta(idPregunta, respuesta) {
+    if (bloqueoEdicion || intentoVencido || intentoEntregadoNormalmente) return;
+
     respuestas.set(idPregunta, respuesta);
     const revAnterior = revisionesRespuestas.get(idPregunta) || 0;
     revisionesRespuestas.set(idPregunta, revAnterior + 1);
@@ -1002,6 +1005,9 @@ function inicializarEventos() {
             return;
         }
 
+        bloqueoEdicion = true;
+        const interfaz = document.querySelector(".exam-layout");
+        if (interfaz) interfaz.inert = true;
         elementos.finalizar.disabled = true;
         const textoOriginalBoton = elementos.finalizar.textContent;
         elementos.finalizar.textContent = "Entregando...";
@@ -1071,8 +1077,13 @@ function inicializarEventos() {
         } catch (error) {
             console.error("Error al entregar el examen:", error);
             mostrarModalEntregaNoConfirmada(cicloId, intentoId);
-            elementos.finalizar.disabled = false;
-            elementos.finalizar.textContent = textoOriginalBoton;
+            if (!intentoVencido && !intentoEntregadoNormalmente) {
+                bloqueoEdicion = false;
+                const interfaz = document.querySelector(".exam-layout");
+                if (interfaz) interfaz.inert = false;
+                elementos.finalizar.disabled = false;
+                elementos.finalizar.textContent = textoOriginalBoton;
+            }
         }
     });
 }
@@ -1081,6 +1092,7 @@ let intentoEntregadoNormalmente = false;
 let vigilanciaSalidaActiva = false;
 
 function bloquearInterfazExamen(mensaje) {
+    bloqueoEdicion = true;
     intentoVencido = true;
     vigilanciaSalidaActiva = false;
 
