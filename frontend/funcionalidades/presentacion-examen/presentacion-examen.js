@@ -25,6 +25,7 @@ let temporizadorDebounceSincronizacion = null;
 let intervaloRespaldoSincronizacion = null;
 let intervaloHeartbeat = null;
 let promesaHeartbeat = null;
+let temporizadorReintentoHeartbeat = null;
 let bloqueoEdicion = false;
 let modalIncidenciaEntregaAbierto = false;
 let falloSincronizacion = false;
@@ -1191,6 +1192,11 @@ function bloquearInterfazExamen(mensaje) {
         intervaloHeartbeat = null;
     }
 
+    if (temporizadorReintentoHeartbeat !== null) {
+        clearTimeout(temporizadorReintentoHeartbeat);
+        temporizadorReintentoHeartbeat = null;
+    }
+
     const interfaz = document.querySelector(".exam-layout");
     if (interfaz) {
         interfaz.inert = true;
@@ -1455,8 +1461,26 @@ async function renovarHeartbeat() {
 
     try {
         await promesa;
+
+        if (temporizadorReintentoHeartbeat !== null) {
+            clearTimeout(temporizadorReintentoHeartbeat);
+            temporizadorReintentoHeartbeat = null;
+        }
     } catch (error) {
         console.error("No se pudo renovar el heartbeat del intento:", error);
+
+        if (
+            navigator.onLine &&
+            !intentoVencido &&
+            !intentoEntregadoNormalmente &&
+            Date.now() < fechaFin - 15 * 1000 &&
+            temporizadorReintentoHeartbeat === null
+        ) {
+            temporizadorReintentoHeartbeat = setTimeout(() => {
+                temporizadorReintentoHeartbeat = null;
+                void renovarHeartbeat();
+            }, 15 * 1000);
+        }
     } finally {
         if (promesaHeartbeat === promesa) {
             promesaHeartbeat = null;
