@@ -4,6 +4,7 @@ import { crearMotorTiempoAleatorizacion } from "./motores/motor-tiempo-aleatoriz
 import { crearMotorSeleccionPreguntas } from "./motores/motor-seleccion-preguntas.js";
 import { crearMotorPuntuacion } from "./motores/motor-puntuacion.js";
 import { actualizarVisualizacionPuntuacion } from "./motores/motor-presentacion-puntuacion.js";
+import { limpiarErroresPublicacion, mostrarErroresPublicacion } from "./motores/motor-presentacion-errores-publicacion.js";
 
 const selectorCampo = document.getElementById("campo-estudio-configuracion");
 const selectorExamen = document.getElementById("examen-configuracion");
@@ -273,22 +274,7 @@ async function marcarExamenBorrador() {
     return solicitud;
 }
 
-function limpiarErroresPublicacion() {
-    erroresPublicacion.replaceChildren();
-    erroresPublicacion.hidden = true;
-}
 
-function mostrarErroresPublicacion(errores) {
-    erroresPublicacion.replaceChildren();
-
-    for (const error of errores) {
-        const elemento = document.createElement("li");
-        elemento.textContent = String(error);
-        erroresPublicacion.appendChild(elemento);
-    }
-
-    erroresPublicacion.hidden = errores.length === 0;
-}
 
 const motorTiempoAleatorizacion = crearMotorTiempoAleatorizacion({
     selectorCampo,
@@ -306,7 +292,7 @@ async function cargarDisponibilidad() {
 
     estadoEstadoExamen.textContent = '';
     indicadorBorrador.hidden = true;
-    limpiarErroresPublicacion();
+    limpiarErroresPublicacion(erroresPublicacion);
 
     if (!campoEstudioId || !examenId) {
         return;
@@ -343,7 +329,7 @@ async function cargarDisponibilidad() {
         examenEstadoCargado = { campoEstudioId, examenId };
         selectorEstadoExamen.value = estadoServidorConfirmado;
         indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
-        limpiarErroresPublicacion();
+        limpiarErroresPublicacion(erroresPublicacion);
 
         motorTiempoAleatorizacion.cargar(datos.configuracion);
 
@@ -413,7 +399,7 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         examenEstadoCargado = { campoEstudioId, examenId };
         selectorEstadoExamen.value = estadoServidorConfirmado;
         indicadorBorrador.hidden = selectorEstadoExamen.value !== "borrador";
-        limpiarErroresPublicacion();
+        limpiarErroresPublicacion(erroresPublicacion);
         estadoEstadoExamen.classList.remove("estado-pendiente");
         estadoEstadoExamen.classList.add("estado-guardado");
         estadoEstadoExamen.textContent = datos.mensaje || "Estado guardado correctamente.";
@@ -423,7 +409,7 @@ botonGuardarEstadoExamen.addEventListener("click", async () => {
         estadoEstadoExamen.classList.remove("estado-guardado");
         estadoEstadoExamen.classList.add("estado-pendiente");
         estadoEstadoExamen.textContent = "Error al guardar: " + error.message;
-        mostrarErroresPublicacion(error.errores || []);
+        mostrarErroresPublicacion(erroresPublicacion, error.errores || []);
     } finally {
         botonGuardarEstadoExamen.disabled = false;
     }
@@ -448,7 +434,7 @@ document.addEventListener("examen-configuracion-guardada", (evento) => {
     examenEstadoCargado = { campoEstudioId, examenId };
     selectorEstadoExamen.value = estado;
     indicadorBorrador.hidden = estado !== "borrador";
-    limpiarErroresPublicacion();
+    limpiarErroresPublicacion(erroresPublicacion);
     estadoEstadoExamen.classList.remove("estado-pendiente");
     estadoEstadoExamen.classList.add("estado-guardado");
     estadoEstadoExamen.textContent = cambioConfiguracion
