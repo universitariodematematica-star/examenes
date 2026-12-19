@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interfaz de presentación de exámenes">
+    <title>Evaluación de Matemáticas</title>
+    <link rel="stylesheet" href="presentacion-examen.css">
+</head>
+<body>
+
+    <header class="exam-header">
+        <div class="header-left">
+            <div class="brand-icon">CE</div>
+            <div>
+                <h1>Constructor de Exámenes</h1>
+                <p>Evaluación académica</p>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span class="save-status">
+                <span class="status-dot"></span>
+                <span id="save-status-text">Respuestas guardadas</span>
+            </span>
+            <button class="back-panel-button" id="back-to-panel-button" type="button">
+                ← Volver al panel
+            </button>
+            <div class="student-profile">
+                <div class="avatar">E</div>
+                <span>Estudiante</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="exam-container">
+
+        <section class="exam-heading">
+    <div>
+        <span class="exam-label">EVALUACIÓN</span>
+        <h2 id="exam-title">Examen</h2>
+        <p id="exam-description">Preparando las preguntas...</p>
+        <p id="attempt-indicator" class="attempt-indicator">Intento -- de --</p>
+    </div>
+
+    <div class="timer-card">
+        <span class="timer-label">Duración del examen</span>
+        <strong>--:--</strong>
+        <span class="timer-caption">Se activará al iniciar el examen</span>
+    </div>
+</section>
+
+        <section class="progress-section">
+    <div class="progress-information">
+        <span>Progreso del examen</span>
+        <strong id="progress-information">0 de 0 preguntas</strong>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="progress-details">
+        <span id="progress-percentage">0 % completado</span>
+        <span id="progress-pending">0 preguntas pendientes</span>
+    </div>
+</section>
+
+        <div class="exam-layout">
+
+            <section class="question-card">
+
+    <div class="question-top">
+        <span class="question-number" id="question-number">
+            PREGUNTA 01
+        </span>
+
+        <button
+            class="review-button"
+            id="review-button"
+            type="button"
+        >
+            ☆ Marcar para revisar
+        </button>
+    </div>
+
+    <div class="question-content" id="question-content">
+        <h3 id="question-enunciation"></h3>
+
+        <div
+            class="math-expression"
+            id="question-extra"
+            hidden
+        ></div>
+
+        <p
+            class="answer-instruction"
+            id="answer-instruction"
+        ></p>
+
+        <div
+            class="answer-options"
+            id="answer-container"
+        ></div>
+    </div>
+
+    <div class="question-navigation">
+
+        <button
+            class="navigation-button previous-button"
+            id="previous-button"
+            type="button"
+        >
+            ← Anterior
+        </button>
+
+        <span
+            class="navigation-counter"
+            id="navigation-counter"
+        >
+            Pregunta 1 de 1
+        </span>
+
+        <button
+            class="navigation-button next-button"
+            id="next-button"
+            type="button"
+        >
+            Siguiente →
+        </button>
+
+    </div>
+
+</section>
+
+            <aside class="question-sidebar">
+
+    <div class="sidebar-card">
+        <h3>Resumen del examen</h3>
+
+        <div class="summary-item">
+            <span class="summary-indicator answered"></span>
+            <span>Respondidas</span>
+            <strong id="answered-count">0</strong>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-indicator pending"></span>
+            <span>Pendientes</span>
+            <strong id="pending-count">0</strong>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-indicator review"></span>
+            <span>Por revisar</span>
+            <strong id="review-count">0</strong>
+        </div>
+    </div>
+
+    <div class="sidebar-card">
+        <h3>Navegación de preguntas</h3>
+
+        <div class="question-grid" id="question-grid"></div>
+
+        <p class="sidebar-help">
+            Puedes seleccionar un número para desplazarte a esa pregunta.
+        </p>
+    </div>
+
+    <div class="finish-card">
+        <h3>¿Terminaste el examen?</h3>
+        <p>Revisa tus respuestas antes de entregar.</p>
+        <button class="finish-button" id="finish-button" type="button">
+            Finalizar examen
+        </button>
+    </div>
+
+</aside>
+
+        </div>
+
+        <footer class="exam-footer">
+            <span>Constructor de Exámenes</span>
+            <span>Tu progreso se conserva durante el examen.</span>
+        </footer>
+
+    </main>
+
+    <script src="../../recursos/js/vendor/qrcode-generator-2.0.4.min.js"></script>
+    <script type="module" src="presentacion-examen.js"></script>
+</body>
+</html>
+
+
+
+
