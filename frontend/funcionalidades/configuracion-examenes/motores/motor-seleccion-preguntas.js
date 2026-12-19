@@ -1,4 +1,4 @@
-﻿import { agregarDetallePregunta, mostrarInformacionPregunta } from "./motor-presentacion-preguntas.js";
+﻿import { mostrarInformacionPregunta } from "./motor-presentacion-preguntas.js";
 
 export function crearMotorSeleccionPreguntas({
     selectorCampo,
