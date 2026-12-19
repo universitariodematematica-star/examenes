@@ -1,0 +1,61 @@
+name: Publicar frontend en GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Preparar frontend limpio
+        run: |
+          mkdir public
+          rsync -a \
+            --exclude='*.bak' \
+            --exclude='*.backup' \
+            --exclude='*.respaldo*' \
+            --exclude='*respaldo*' \
+            --exclude='*backup*' \
+            --exclude='*.tmp*' \
+            --exclude='prueba-*' \
+            --exclude='*-prueba.*' \
+            --exclude='Respaldo*/' \
+            --exclude='backup*/' \
+            --exclude='pruebas*/' \
+            frontend/ public/
+          touch public/.nojekyll
+
+      - name: Subir archivos para publicación
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
