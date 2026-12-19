@@ -30,7 +30,6 @@ jobs:
             --exclude='*.bak' \
             --exclude='*.backup' \
             --exclude='*.respaldo*' \
-            --exclude='*respaldo*' \
             --exclude='*backup*' \
             --exclude='*.tmp*' \
             --exclude='prueba-*' \
