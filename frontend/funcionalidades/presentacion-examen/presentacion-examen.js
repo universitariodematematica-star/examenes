@@ -111,6 +111,58 @@ async function guardarRespaldoRespuestasLocal() {
     return promesaRespaldoLocal;
 }
 
+async function restaurarRespaldoRespuestasLocal() {
+    if (!contextoRespaldoLocal) return 0;
+
+    const registro = await motorRespaldoRespuestasLocal.obtener(
+        contextoRespaldoLocal
+    );
+
+    if (!registro) return 0;
+
+    const idsPreguntas = new Set(preguntas.map(pregunta => pregunta.id));
+    const idsProcesados = new Set();
+    let totalRestauradas = 0;
+
+    for (const item of registro.respuestas) {
+        if (
+            !item ||
+            typeof item.preguntaId !== "string" ||
+            !idsPreguntas.has(item.preguntaId) ||
+            idsProcesados.has(item.preguntaId) ||
+            !Number.isSafeInteger(item.revisionCliente) ||
+            item.revisionCliente < 1 ||
+            typeof item.operacionId !== "string" ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.operacionId) ||
+            !Object.prototype.hasOwnProperty.call(item, "respuesta")
+        ) {
+            throw new Error("El respaldo local contiene una respuesta inválida o ajena a este examen.");
+        }
+
+        idsProcesados.add(item.preguntaId);
+
+        const respuestaSerializada = JSON.stringify(item.respuesta);
+        if (
+            respuestaSerializada === undefined ||
+            respuestaSerializada.length > 100000
+        ) {
+            throw new Error("Una respuesta del respaldo local supera el tamaño permitido.");
+        }
+
+        const revisionServidor = revisionesRespuestas.get(item.preguntaId) || 0;
+
+        if (item.revisionCliente > revisionServidor) {
+            respuestas.set(item.preguntaId, item.respuesta);
+            revisionesRespuestas.set(item.preguntaId, item.revisionCliente);
+            identificadoresOperacionesPendientes.set(item.preguntaId, item.operacionId);
+            respuestasPendientesEnvio.add(item.preguntaId);
+            totalRestauradas++;
+        }
+    }
+
+    return totalRestauradas;
+}
+
 function programarRespaldoRespuestasLocal() {
     if (!contextoRespaldoLocal) return;
 
@@ -2004,8 +2056,30 @@ async function cargarExamen(usuario, token) {
         estudianteUid: usuario.uid
     };
 
-    await guardarRespaldoRespuestasLocal();
+    let respaldoLocalLeidoCorrectamente = true;
 
+    try {
+        const totalRestauradas = await restaurarRespaldoRespuestasLocal();
+
+        if (totalRestauradas > 0) {
+            console.log(
+                "Respuestas pendientes recuperadas del respaldo local:",
+                totalRestauradas
+            );
+        }
+    } catch (error) {
+        respaldoLocalLeidoCorrectamente = false;
+        console.error(
+            "No se pudo validar o recuperar el respaldo local. Se conservarán las respuestas recibidas del servidor:",
+            error
+        );
+    }
+
+    if (respaldoLocalLeidoCorrectamente) {
+        await guardarRespaldoRespuestasLocal();
+    }
+
+    actualizarEstadoGuardado();
     inicializarEventos();
     renderizarPregunta();
     iniciarTemporizador();
