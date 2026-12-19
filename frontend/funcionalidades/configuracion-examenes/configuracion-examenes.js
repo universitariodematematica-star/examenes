@@ -3,6 +3,7 @@ import { API_BASE } from "../../configuracion/api.js";
 import { crearMotorTiempoAleatorizacion } from "./motores/motor-tiempo-aleatorizacion.js";
 import { crearMotorSeleccionPreguntas } from "./motores/motor-seleccion-preguntas.js";
 import { crearMotorPuntuacion } from "./motores/motor-puntuacion.js";
+import { actualizarVisualizacionPuntuacion } from "./motores/motor-presentacion-puntuacion.js";
 
 const selectorCampo = document.getElementById("campo-estudio-configuracion");
 const selectorExamen = document.getElementById("examen-configuracion");
@@ -459,27 +460,6 @@ cargarCamposEstudio();
 // INICIO: CARGA Y VISUALIZACION DE PREGUNTAS
 
 
-function actualizarVisualizacionPuntuacion() {
-    const modalidad = document.querySelector(
-        'input[name="modalidadPuntuacion"]:checked'
-    )?.value || "uniforme";
-
-    const valorUniforme = document.getElementById("valor-pregunta")?.value || "";
-
-    document.querySelectorAll(".puntuacion-pregunta").forEach((bloque) => {
-        const textoPuntuacion = bloque.querySelector(".puntuacion-valor-uniforme");
-
-        if (!textoPuntuacion) return;
-
-        if (modalidad === "uniforme") {
-            textoPuntuacion.textContent = valorUniforme
-                ? `${valorUniforme} puntos`
-                : "Sin asignar";
-        } else {
-            textoPuntuacion.textContent = "Consultar valor en la sección 4";
-        }
-    });
-}
 
 document.querySelectorAll('input[name="modalidadPuntuacion"]').forEach((opcion) => {
     opcion.addEventListener("change", actualizarVisualizacionPuntuacion);
