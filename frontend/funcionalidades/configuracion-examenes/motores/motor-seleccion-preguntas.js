@@ -1,4 +1,5 @@
 ﻿import { crearListaPreguntas } from "./motor-presentacion-seleccion-preguntas.js";
+import { crearPresentacionEstadoSeleccion } from "./motor-presentacion-estado-seleccion.js";
 
 export function crearMotorSeleccionPreguntas({
     selectorCampo,
@@ -19,23 +20,16 @@ export function crearMotorSeleccionPreguntas({
 
     let preguntasDisponibles = [];
 
-    function actualizarModalidadSeleccion() {
-        const modalidad = document.querySelector(
-            'input[name="modalidadSeleccion"]:checked'
-        )?.value;
+    const presentacionEstadoSeleccion = crearPresentacionEstadoSeleccion({
+        contenedorSeleccionManual,
+        contenedorSeleccionCombinada,
+        estadoSeleccionPreguntas
+    });
 
-        contenedorSeleccionManual.hidden = modalidad !== "manual";
-        contenedorSeleccionCombinada.hidden = modalidad !== "combinada";
-    }
-
-    function mostrarEstado(mensaje, guardado = false) {
-        estadoSeleccionPreguntas.textContent = mensaje;
-        estadoSeleccionPreguntas.classList.toggle("estado-guardado", guardado);
-        estadoSeleccionPreguntas.classList.toggle(
-            "estado-pendiente",
-            mensaje !== "" && !guardado
-        );
-    }
+    const {
+        actualizarModalidadSeleccion,
+        mostrarEstado
+    } = presentacionEstadoSeleccion;
 
     function limpiar() {
         preguntasDisponibles = [];
