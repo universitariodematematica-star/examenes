@@ -8,6 +8,7 @@ import {
 } from "../../configuracion/firebase/firebase-auth-estudiante.js";
 
 import { API_BASE } from "../../configuracion/api.js";
+import { crearMotorRespaldoRespuestasLocal } from "./motores/motor-respaldo-respuestas-local.js";
 
 const API_VERIFICACION = API_BASE + "/api/estudiante/verificacion";
 const API_CICLOS = API_BASE + "/api/estudiante/ciclos";
@@ -29,6 +30,10 @@ let temporizadorReintentoHeartbeat = null;
 let bloqueoEdicion = false;
 let modalIncidenciaEntregaAbierto = false;
 let falloSincronizacion = false;
+let contextoRespaldoLocal = null;
+let temporizadorDebounceRespaldoLocal = null;
+let promesaRespaldoLocal = Promise.resolve(true);
+const motorRespaldoRespuestasLocal = crearMotorRespaldoRespuestasLocal();
 
 const respuestas = new Map();
 const revisionesRespuestas = new Map();
@@ -74,6 +79,59 @@ const elementos = {
     volverPanel: document.getElementById("back-to-panel-button"),
     estadoGuardado: document.getElementById("save-status-text")
 };
+
+function obtenerRespuestasParaRespaldoLocal() {
+    return Array.from(respuestas.entries()).map(([preguntaId, respuesta]) => ({
+        preguntaId,
+        revisionCliente: revisionesRespuestas.get(preguntaId) || 1,
+        operacionId: identificadoresOperacionesPendientes.get(preguntaId) || generarUuidV4(),
+        respuesta
+    }));
+}
+
+async function guardarRespaldoRespuestasLocal() {
+    if (!contextoRespaldoLocal) return false;
+
+    if (temporizadorDebounceRespaldoLocal !== null) {
+        clearTimeout(temporizadorDebounceRespaldoLocal);
+        temporizadorDebounceRespaldoLocal = null;
+    }
+
+    const datos = {
+        ...contextoRespaldoLocal,
+        respuestas: obtenerRespuestasParaRespaldoLocal()
+    };
+
+    const operacion = motorRespaldoRespuestasLocal.guardar(datos);
+    promesaRespaldoLocal = operacion.catch(error => {
+        console.error("No se pudo actualizar el respaldo local de respuestas:", error);
+        return false;
+    });
+
+    return promesaRespaldoLocal;
+}
+
+function programarRespaldoRespuestasLocal() {
+    if (!contextoRespaldoLocal) return;
+
+    if (temporizadorDebounceRespaldoLocal !== null) {
+        clearTimeout(temporizadorDebounceRespaldoLocal);
+    }
+
+    temporizadorDebounceRespaldoLocal = setTimeout(() => {
+        temporizadorDebounceRespaldoLocal = null;
+        void guardarRespaldoRespuestasLocal();
+    }, 250);
+}
+
+async function esperarRespaldoLocalAntesDeCerrar() {
+    const guardado = guardarRespaldoRespuestasLocal();
+
+    await Promise.race([
+        guardado,
+        new Promise(resolve => setTimeout(resolve, 750))
+    ]);
+}
 
 function normalizarTipo(tipo) {
     return String(tipo || "")
@@ -175,6 +233,7 @@ function guardarRespuesta(idPregunta, respuesta) {
     revisionesRespuestas.set(idPregunta, revAnterior + 1);
     identificadoresOperacionesPendientes.set(idPregunta, generarUuidV4());
     respuestasPendientesEnvio.add(idPregunta);
+    programarRespaldoRespuestasLocal();
     actualizarEstadoGuardado();
     actualizarResumen();
     actualizarcuadricula();
@@ -1092,6 +1151,7 @@ function inicializarEventos() {
         }
 
         bloqueoEdicion = true;
+        await esperarRespaldoLocalAntesDeCerrar();
         const interfaz = document.querySelector(".exam-layout");
         if (interfaz) interfaz.inert = true;
         elementos.finalizar.disabled = true;
@@ -1218,6 +1278,7 @@ async function registrarPerdidaIntento(estado, motivoTexto) {
     }
 
     bloquearInterfazExamen(motivoTexto);
+    await esperarRespaldoLocalAntesDeCerrar();
 
     try {
         const cicloId = window.cicloExamenActual?.cicloId;
@@ -1607,6 +1668,7 @@ async function registrarVencimiento() {
 
     intentoEntregadoNormalmente = true;
     bloquearInterfazExamen("Tiempo agotado. El intento ha vencido.");
+    await esperarRespaldoLocalAntesDeCerrar();
 
     if (!navigator.onLine && !fechaHoraPerdidaConexion) {
         fechaHoraPerdidaConexion = new Date().toISOString();
@@ -1935,6 +1997,14 @@ async function cargarExamen(usuario, token) {
             resultadoRecuperacion.totalRespuestas
         );
     }
+
+    contextoRespaldoLocal = {
+        cicloId: resultadoCiclo.cicloId,
+        intentoId: resultadoInicioIntento.intentoId,
+        estudianteUid: usuario.uid
+    };
+
+    await guardarRespaldoRespuestasLocal();
 
     inicializarEventos();
     renderizarPregunta();
