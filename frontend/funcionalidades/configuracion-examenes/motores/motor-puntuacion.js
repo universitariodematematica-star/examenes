@@ -16,6 +16,8 @@
     const estadoPuntuacion = document.getElementById("estado-puntuacion");
 
     const valoresIndividualesPreguntas = new Map();
+    let preguntasDisponiblesPuntuacion = [];
+    let solicitudPreguntas = 0;
 
     function mostrarEstadoPuntuacion(mensaje) {
         estadoPuntuacion.textContent = mensaje;
@@ -42,7 +44,7 @@
             return;
         }
 
-        const preguntasDisponibles = obtenerPreguntasDisponibles();
+        const preguntasDisponibles = preguntasDisponiblesPuntuacion;
 
         if (preguntasDisponibles.length === 0) {
             const mensaje = document.createElement("p");
@@ -102,6 +104,8 @@
         valorPreguntaInput.value = "";
         document.getElementById("puntuacion-uniforme").checked = true;
         valoresIndividualesPreguntas.clear();
+        preguntasDisponiblesPuntuacion = [];
+        const solicitudActual = ++solicitudPreguntas;
         renderizarValoresIndividuales();
         actualizarVisualizacionPuntuacion();
         mostrarEstadoPuntuacion("");
@@ -115,21 +119,41 @@
         try {
             const token = await obtenerToken();
 
-            const respuesta = await fetch(
-                `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/configuracion`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
-                }
-            );
+            const [respuestaPreguntas, respuestaConfiguracion] = await Promise.all([
+                fetch(
+                    `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/preguntas`,
+                    { method: "GET", headers: { "Authorization": `Bearer ${token}` } }
+                ),
+                fetch(
+                    `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/configuracion`,
+                    { method: "GET", headers: { "Authorization": `Bearer ${token}` } }
+                )
+            ]);
 
-            const datos = await respuesta.json();
+            const [datosPreguntas, datos] = await Promise.all([
+                respuestaPreguntas.json(),
+                respuestaConfiguracion.json()
+            ]);
 
-            if (!respuesta.ok) {
+            if (!respuestaPreguntas.ok) {
+                throw new Error(datosPreguntas.error || "No se pudieron cargar las preguntas para asignar puntuaciones.");
+            }
+
+            if (!respuestaConfiguracion.ok) {
                 throw new Error(datos.error || "No se pudo consultar la puntuacion.");
             }
+
+            if (
+                solicitudActual !== solicitudPreguntas ||
+                selectorCampo.value !== campoEstudioId ||
+                selectorExamen.value !== examenId
+            ) {
+                return;
+            }
+
+            preguntasDisponiblesPuntuacion = Array.isArray(datosPreguntas.preguntas)
+                ? datosPreguntas.preguntas
+                : [];
 
             const puntuacion = datos.configuracion?.puntuacion;
 
@@ -218,7 +242,7 @@
                 return;
             }
         } else {
-            const preguntasDisponibles = obtenerPreguntasDisponibles();
+            const preguntasDisponibles = preguntasDisponiblesPuntuacion;
 
             if (preguntasDisponibles.length === 0) {
                 mostrarEstadoPuntuacion("No hay preguntas activas para asignar puntuaciones.");
