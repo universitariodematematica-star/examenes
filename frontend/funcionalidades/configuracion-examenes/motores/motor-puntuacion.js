@@ -119,7 +119,7 @@
         try {
             const token = await obtenerToken();
 
-            const [respuestaPreguntas, respuestaConfiguracion] = await Promise.all([
+            const [resultadoPreguntas, resultadoConfiguracion] = await Promise.allSettled([
                 fetch(
                     `${API}/campos-estudio/${encodeURIComponent(campoEstudioId)}/examenes/${encodeURIComponent(examenId)}/preguntas`,
                     { method: "GET", headers: { "Authorization": `Bearer ${token}` } }
@@ -130,19 +130,6 @@
                 )
             ]);
 
-            const [datosPreguntas, datos] = await Promise.all([
-                respuestaPreguntas.json(),
-                respuestaConfiguracion.json()
-            ]);
-
-            if (!respuestaPreguntas.ok) {
-                throw new Error(datosPreguntas.error || "No se pudieron cargar las preguntas para asignar puntuaciones.");
-            }
-
-            if (!respuestaConfiguracion.ok) {
-                throw new Error(datos.error || "No se pudo consultar la puntuacion.");
-            }
-
             if (
                 solicitudActual !== solicitudPreguntas ||
                 selectorCampo.value !== campoEstudioId ||
@@ -151,36 +138,71 @@
                 return;
             }
 
+            if (resultadoPreguntas.status !== "fulfilled") {
+                throw resultadoPreguntas.reason;
+            }
+
+            const respuestaPreguntas = resultadoPreguntas.value;
+            const datosPreguntas = await respuestaPreguntas.json();
+
+            if (!respuestaPreguntas.ok) {
+                throw new Error(datosPreguntas.error || "No se pudieron cargar las preguntas para asignar puntuaciones.");
+            }
+
             preguntasDisponiblesPuntuacion = Array.isArray(datosPreguntas.preguntas)
                 ? datosPreguntas.preguntas
                 : [];
 
-            const puntuacion = datos.configuracion?.puntuacion;
+            let errorConfiguracion = null;
+            let datos = null;
 
-            if (puntuacion) {
-                puntuacionMaximaInput.value = puntuacion.puntuacionMaxima ?? "";
-
-                const opcionModalidad = document.querySelector(
-                    `input[name="modalidadPuntuacion"][value="${puntuacion.modalidad}"]`
-                );
-
-                if (opcionModalidad) {
-                    opcionModalidad.checked = true;
+            if (resultadoConfiguracion.status === "fulfilled") {
+                try {
+                    datos = await resultadoConfiguracion.value.json();
+                    if (!resultadoConfiguracion.value.ok) {
+                        throw new Error(datos.error || "No se pudo consultar la puntuación.");
+                    }
+                } catch (error) {
+                    errorConfiguracion = error;
                 }
-
-                valorPreguntaInput.value = puntuacion.modalidad === "uniforme"
-                    ? puntuacion.valorUniforme ?? ""
-                    : "";
-
-                for (const [preguntaId, valor] of Object.entries(
-                    puntuacion.valoresIndividuales || {}
-                )) {
-                    valoresIndividualesPreguntas.set(preguntaId, String(valor));
-                }
-
-                mostrarEstadoPuntuacion("Guardado");
             } else {
-                mostrarEstadoPuntuacion("");
+                errorConfiguracion = resultadoConfiguracion.reason;
+            }
+
+            if (!errorConfiguracion) {
+                const puntuacion = datos.configuracion?.puntuacion;
+
+                if (puntuacion) {
+                    puntuacionMaximaInput.value = puntuacion.puntuacionMaxima ?? "";
+
+                    const opcionModalidad = document.querySelector(
+                        `input[name="modalidadPuntuacion"][value="${puntuacion.modalidad}"]`
+                    );
+
+                    if (opcionModalidad) {
+                        opcionModalidad.checked = true;
+                    }
+
+                    valorPreguntaInput.value = puntuacion.modalidad === "uniforme"
+                        ? puntuacion.valorUniforme ?? ""
+                        : "";
+
+                    for (const [preguntaId, valor] of Object.entries(
+                        puntuacion.valoresIndividuales || {}
+                    )) {
+                        valoresIndividualesPreguntas.set(preguntaId, String(valor));
+                    }
+
+                    mostrarEstadoPuntuacion("Guardado");
+                } else {
+                    mostrarEstadoPuntuacion("");
+                }
+            } else {
+                console.error("Error al cargar la configuración de puntuación:", errorConfiguracion);
+                mostrarEstadoPuntuacion(
+                    "Preguntas cargadas, pero no se pudo consultar la puntuación: " +
+                    errorConfiguracion.message
+                );
             }
 
             renderizarValoresIndividuales();
