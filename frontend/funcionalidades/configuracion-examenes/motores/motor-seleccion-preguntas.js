@@ -1,4 +1,5 @@
 ﻿import { crearListaPreguntas } from "./motor-presentacion-seleccion-preguntas.js";
+import { mostrarInformacionPregunta } from "./motor-presentacion-preguntas.js";
 import { crearPresentacionEstadoSeleccion } from "./motor-presentacion-estado-seleccion.js";
 
 export function crearMotorSeleccionPreguntas({
