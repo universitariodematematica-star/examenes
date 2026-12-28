@@ -64,12 +64,6 @@ router.get(
             const datosCiclo = cicloSnapshot.data();
             const datosIntento = intentoSnapshot.data();
 
-            if (datosCiclo.estado === "revocado") {
-                return res.status(404).json({
-                    error: "No se encontró el intento solicitado o no tienes autorización para consultarlo."
-                });
-            }
-
             const fuentesSnapshot = await referenciaCiclo
                 .collection("fuentes_cobertura")
                 .get();
@@ -213,7 +207,6 @@ router.get("/", verificarDocente, async (req, res) => {
             .filter(documento => {
                 const datos = documento.data();
                 return datos.examenId === examenId &&
-                    datos.estado !== "revocado" &&
                     (!estudianteUid || datos.estudianteUid === estudianteUid);
             });
 
