@@ -1,15 +1,40 @@
+function tieneCorreccionPendiente(resumen = {}) {
+    const estado = resumen.estadoCorreccion;
+    const puntuacionPendiente = Number.isFinite(Number(resumen.puntuacionPendiente))
+        ? Number(resumen.puntuacionPendiente)
+        : Number.isFinite(Number(resumen.puntuacionManualPendiente))
+            ? Number(resumen.puntuacionManualPendiente)
+            : 0;
+
+    return puntuacionPendiente > 0 ||
+        estado === "pendiente" ||
+        (resumen.requiereCorreccionManual === true && estado !== "completada");
+}
+
 export function seleccionarMejorCalificacion(intentos, ciclosActuales, dependencias) {
     const { estadoCalificacion, formatoNumero } = dependencias;
 
+    const estadosCerrados = [
+        "entregado",
+        "vencido",
+        "perdido_conexion",
+        "abandonado",
+        "salida_pantalla"
+    ];
+
     const intentosCerrados = intentos.filter(intento =>
-        ["entregado", "vencido", "perdido_conexion"].includes(intento.estado)
+        estadosCerrados.includes(intento.estado)
     );
 
     const intentosConCalificacion = intentosCerrados.filter(intento =>
         intento.calificacion && intento.calificacion.resumen
     );
 
-    const mejorIntento = intentosConCalificacion.reduce((mejor, intento) => {
+    const intentosEvaluados = intentosConCalificacion.filter(intento =>
+        !tieneCorreccionPendiente(intento.calificacion.resumen)
+    );
+
+    const mejorIntento = intentosEvaluados.reduce((mejor, intento) => {
         if (!mejor) return intento;
 
         const puntuacionActual =
@@ -20,18 +45,26 @@ export function seleccionarMejorCalificacion(intentos, ciclosActuales, dependenc
         return puntuacionActual > mejorPuntuacion ? intento : mejor;
     }, null);
 
-    const calificacion = mejorIntento?.calificacion || null;
+    const intentoPendiente = mejorIntento
+        ? null
+        : intentosConCalificacion.find(intento =>
+            tieneCorreccionPendiente(intento.calificacion.resumen)
+        );
+
+    const intentoReferencia = mejorIntento || intentoPendiente ||
+        intentosCerrados[0] || null;
+    const calificacion = intentoReferencia?.calificacion || null;
     const resumen = calificacion?.resumen || {};
 
     const cicloMaximo = ciclosActuales.find(ciclo =>
-        ciclo.cicloId === (mejorIntento?.cicloId || intentosCerrados[0]?.cicloId)
+        ciclo.cicloId === (intentoReferencia?.cicloId || intentosCerrados[0]?.cicloId)
     );
 
     const puntuacionMaxima =
         resumen.puntuacionMaxima ?? cicloMaximo?.puntuacionMaxima ?? null;
 
-    const puntuacionObtenida = calificacion
-        ? Number(resumen.puntuacionObtenidaProvisional) || 0
+    const puntuacionObtenida = mejorIntento
+        ? Number(mejorIntento.calificacion.resumen.puntuacionObtenidaProvisional) || 0
         : 0;
 
     const estado = intentosCerrados.length
@@ -40,10 +73,13 @@ export function seleccionarMejorCalificacion(intentos, ciclosActuales, dependenc
             : { texto: "Calificación 0", clase: " estado-etiqueta--provisional" })
         : { texto: "En curso", clase: "" };
 
-    const nota = intentosCerrados.length
-        ? formatoNumero(puntuacionObtenida) + " / " +
+    const nota = intentoPendiente && !mejorIntento
+        ? "Pendiente / " +
             (puntuacionMaxima !== null ? formatoNumero(puntuacionMaxima) : "—")
-        : "—";
+        : intentosCerrados.length
+            ? formatoNumero(puntuacionObtenida) + " / " +
+                (puntuacionMaxima !== null ? formatoNumero(puntuacionMaxima) : "—")
+            : "—";
 
     return { calificacion, estado, nota };
 }
