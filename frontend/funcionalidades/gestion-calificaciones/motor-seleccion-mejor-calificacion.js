@@ -1,9 +1,9 @@
 function tieneCorreccionPendiente(resumen = {}) {
     const estado = resumen.estadoCorreccion;
-    const puntuacionPendiente = Number.isFinite(Number(resumen.puntuacionPendiente))
-        ? Number(resumen.puntuacionPendiente)
-        : Number.isFinite(Number(resumen.puntuacionManualPendiente))
-            ? Number(resumen.puntuacionManualPendiente)
+    const puntuacionPendiente = Number.isFinite(resumen.puntuacionPendiente)
+        ? resumen.puntuacionPendiente
+        : Number.isFinite(resumen.puntuacionManualPendiente)
+            ? resumen.puntuacionManualPendiente
             : 0;
 
     return puntuacionPendiente > 0 ||
