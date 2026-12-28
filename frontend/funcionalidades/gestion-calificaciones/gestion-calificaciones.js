@@ -218,7 +218,16 @@ function limpiarResultados() {
 function estadoCalificacion(calificacion) {
     if (!calificacion) return { texto: "Sin calificación", clase: "" };
     const resumen = calificacion.resumen || {};
-    if (resumen.requiereCorreccionManual || Number(resumen.puntuacionPendiente || 0) > 0) {
+    const estadoCorreccion = resumen.estadoCorreccion;
+    const puntuacionPendiente = Number(
+        resumen.puntuacionPendiente ?? resumen.puntuacionManualPendiente ?? 0
+    ) || 0;
+
+    if (
+        puntuacionPendiente > 0 ||
+        estadoCorreccion === "pendiente" ||
+        (resumen.requiereCorreccionManual === true && estadoCorreccion !== "completada")
+    ) {
         return { texto: "Corrección manual pendiente", clase: " estado-etiqueta--pendiente" };
     }
     if (Number(resumen.puntuacionManualMaxima || 0) > 0) {
