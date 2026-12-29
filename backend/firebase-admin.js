@@ -18,9 +18,15 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
     credencial = applicationDefault();
 }
 
+const projectId = process.env.FIREBASE_PROJECT_ID;
+
+if (!projectId) {
+    throw new Error("Falta la variable de entorno FIREBASE_PROJECT_ID.");
+}
+
 const app = initializeApp({
     credential: credencial,
-    projectId: process.env.FIREBASE_PROJECT_ID
+    projectId
 });
 
 module.exports = { app };
