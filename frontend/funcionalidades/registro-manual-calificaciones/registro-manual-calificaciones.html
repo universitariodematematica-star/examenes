@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Vista preliminar del registro manual de calificaciones.">
+    <title>Registro manual de calificaciones | Constructor de Exámenes</title>
+    <link rel="stylesheet" href="./registro-manual-calificaciones.css">
+</head>
+<body>
+    <main class="contenedor" id="inicio">
+        <a class="enlace-volver" href="../../principal/panel-docente/panel-docente.html">← Volver al Panel Docente</a>
+
+        <header class="encabezado">
+            <div>
+                <p class="sobretitulo">GESTIÓN ACADÉMICA · EVALUACIONES</p>
+                <h1>Registro manual de calificaciones</h1>
+                <p class="descripcion">Registra los resultados de exposiciones, talleres, prácticas, participación y otras actividades evaluadas fuera del Constructor de Exámenes.</p>
+            </div>
+            <div class="marca-encabezado" aria-hidden="true">RM</div>
+        </header>
+
+        <div class="aviso-demo" role="note">
+            <strong>Vista de demostración.</strong>
+            Esta página contiene información ficticia para revisar el diseño. Los controles y botones todavía no guardan ni modifican información.
+        </div>
+
+        <section class="panel seccion-evaluacion" aria-labelledby="titulo-evaluacion">
+            <div class="titulo-seccion">
+                <span class="numero-seccion">01</span>
+                <div>
+                    <h2 id="titulo-evaluacion">Datos de la evaluación</h2>
+                    <p>Define el campo, el grupo y la actividad que vas a calificar.</p>
+                </div>
+            </div>
+
+            <div class="rejilla-formulario">
+                <div class="campo">
+                    <label for="campo-estudio">Campo de estudio</label>
+                    <select id="campo-estudio">
+                        <option>Matemáticas</option>
+                        <option>Física</option>
+                        <option>Química</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="grupo">Grupo</label>
+                    <select id="grupo">
+                        <option>Grupo A</option>
+                        <option>Grupo B</option>
+                        <option>Grupo C</option>
+                    </select>
+                </div>
+                <div class="campo campo-tema">
+                    <label for="tema">Tema o actividad evaluada</label>
+                    <select id="tema">
+                        <option>Funciones — Exposición</option>
+                        <option>Funciones — Taller práctico</option>
+                        <option>Funciones — Participación</option>
+                    </select>
+                    <button class="boton boton-secundario boton-crear-tema" type="button">＋ Crear tema</button>
+                </div>
+                <div class="campo">
+                    <label for="fecha">Fecha de evaluación</label>
+                    <input id="fecha" type="date" value="2026-12-29">
+                </div>
+                <div class="campo">
+                    <label for="puntaje-maximo">Puntuación máxima</label>
+                    <input id="puntaje-maximo" type="number" value="10" min="0" step="0.5">
+                </div>
+                <div class="campo">
+                    <label for="tipo-actividad">Tipo de evaluación</label>
+                    <select id="tipo-actividad">
+                        <option>Exposición</option>
+                        <option>Taller</option>
+                        <option>Práctica</option>
+                        <option>Participación</option>
+                        <option>Otra actividad</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel seccion-estudiantes" aria-labelledby="titulo-estudiantes">
+            <div class="encabezado-estudiantes">
+                <div class="titulo-seccion">
+                    <span class="numero-seccion">02</span>
+                    <div>
+                        <h2 id="titulo-estudiantes">Calificaciones individuales</h2>
+                        <p>Introduce una nota para cada estudiante del grupo seleccionado.</p>
+                    </div>
+                </div>
+                <div class="contador-estudiantes"><strong>4</strong><span>estudiantes</span></div>
+            </div>
+
+            <div class="resumen-evaluacion">
+                <div><span>Campo</span><strong>Matemáticas</strong></div>
+                <div><span>Grupo</span><strong>Grupo A</strong></div>
+                <div><span>Actividad</span><strong>Exposición: Funciones</strong></div>
+                <div><span>Valor máximo</span><strong>10 puntos</strong></div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-numero">N.º</th>
+                            <th scope="col">Estudiante</th>
+                            <th scope="col">Calificación</th>
+                            <th scope="col">Observación individual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="col-numero">01</td>
+                            <td><strong>Andrea Martínez</strong><span class="subdato">Estudiante de ejemplo</span></td>
+                            <td><input class="nota" aria-label="Calificación de Andrea Martínez" type="number" value="9.5" min="0" max="10" step="0.1"></td>
+                            <td><input class="observacion" aria-label="Observación de Andrea Martínez" type="text" placeholder="Añadir observación"></td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">02</td>
+                            <td><strong>Daniel López</strong><span class="subdato">Estudiante de ejemplo</span></td>
+                            <td><input class="nota" aria-label="Calificación de Daniel López" type="number" value="8.0" min="0" max="10" step="0.1"></td>
+                            <td><input class="observacion" aria-label="Observación de Daniel López" type="text" placeholder="Añadir observación"></td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">03</td>
+                            <td><strong>Camila Torres</strong><span class="subdato">Estudiante de ejemplo</span></td>
+                            <td><input class="nota" aria-label="Calificación de Camila Torres" type="number" value="7.5" min="0" max="10" step="0.1"></td>
+                            <td><input class="observacion" aria-label="Observación de Camila Torres" type="text" placeholder="Añadir observación"></td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">04</td>
+                            <td><strong>Mateo Herrera</strong><span class="subdato">Estudiante de ejemplo</span></td>
+                            <td><input class="nota" aria-label="Calificación de Mateo Herrera" type="number" value="10.0" min="0" max="10" step="0.1"></td>
+                            <td><input class="observacion" aria-label="Observación de Mateo Herrera" type="text" placeholder="Añadir observación"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="nota-general">
+                <label for="observacion-general">Observaciones generales de la evaluación</label>
+                <textarea id="observacion-general" rows="3" placeholder="Escribe aquí una observación general (opcional)..."></textarea>
+            </div>
+
+            <div class="acciones">
+                <p>Las calificaciones se mostrarán individualmente en el panel de cada estudiante una vez implementado el registro.</p>
+                <div class="grupo-botones">
+                    <button type="button" class="boton boton-secundario">Cancelar</button>
+                    <button type="button" class="boton boton-principal">Guardar calificaciones</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="pie">
+            <span>Constructor de Exámenes</span>
+            <span>Registro manual de calificaciones · Vista preliminar</span>
+        </footer>
+    </main>
+</body>
+</html>
