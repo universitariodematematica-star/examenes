@@ -179,6 +179,11 @@ body {
     display: none !important;
 }
 
+/* Tarjeta de registro manual: mismo degradado que Exámenes combinados */
+.tarjeta-herramienta.tarjeta-registro-manual {
+    background: linear-gradient(110deg, #9A7800 0%, #171717 100%);
+}
+
 /* Tarjeta de exámenes combinados: funcionalidad en construcción */
 .tarjeta-herramienta.tarjeta-en-construccion {
     background: linear-gradient(110deg, #9A7800 0%, #171717 100%);
