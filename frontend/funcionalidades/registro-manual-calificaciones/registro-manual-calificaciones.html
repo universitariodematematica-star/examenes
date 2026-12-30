@@ -38,11 +38,10 @@
             <div class="rejilla-formulario">
                 <div class="campo">
                     <label for="campo-estudio">Campo de estudio</label>
-                    <select id="campo-estudio">
-                        <option>Matemáticas</option>
-                        <option>Física</option>
-                        <option>Química</option>
+                    <select id="campo-estudio" disabled>
+                        <option value="">Preparando consulta...</option>
                     </select>
+                    <p id="estado-campo-estudio" class="subdato" role="status" aria-live="polite">Esperando la sesión docente.</p>
                 </div>
                 <div class="campo">
                     <label for="grupo">Grupo</label>
