@@ -45,11 +45,10 @@
                 </div>
                 <div class="campo">
                     <label for="grupo">Grupo</label>
-                    <select id="grupo">
-                        <option>Grupo A</option>
-                        <option>Grupo B</option>
-                        <option>Grupo C</option>
+                    <select id="grupo" disabled>
+                        <option value="">Preparando consulta...</option>
                     </select>
+                    <p id="estado-grupo" class="subdato" role="status" aria-live="polite">Esperando la sesión docente.</p>
                 </div>
                 <div class="campo campo-tema">
                     <label for="tema">Tema o actividad evaluada</label>
