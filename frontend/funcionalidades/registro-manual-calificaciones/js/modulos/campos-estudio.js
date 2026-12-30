@@ -1,6 +1,6 @@
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { auth } from "../../../configuracion/firebase/firebase-auth.js";
-import { API_BASE } from "../../../configuracion/api.js";
+import { auth } from "../../../../configuracion/firebase/firebase-auth.js";
+import { API_BASE } from "../../../../configuracion/api.js";
 
 const URL_CAMPOS_ESTUDIO = `${API_BASE}/api/docente/examenes/campos-estudio`;
 
